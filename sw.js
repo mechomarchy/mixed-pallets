@@ -1,11 +1,11 @@
-const CACHE_NAME = 'mixed-pallets-v1';
+const CACHE_NAME = 'mixed-pallets-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1',
-  './app.js?v=1',
-  './data.js?v=1',
-  './sync.js?v=1',
+  './styles.css?v=2',
+  './app.js?v=2',
+  './data.js?v=2',
+  './sync.js?v=2',
   './manifest.json',
   './icons/icon.svg',
   './icons/icon-192.png',

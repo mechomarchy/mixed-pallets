@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mixed Pallets</title>
-  <meta name="description" content="Live multi-device Mixed Pallets order checklist with Ordered, On Hand, and Complete tracking." />
+  <meta name="description" content="Live multi-device Mixed Pallets order checklist with rapid column-cycling entry, Ordered, On Hand, Done, and Pallet assignment." />
   <meta name="theme-color" content="#222730" id="themeColorMeta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=1" />
+  <link rel="stylesheet" href="./styles.css?v=2" />
 </head>
 <body>
   <div class="app-shell">
@@ -28,12 +28,12 @@
         <button type="button" class="pill" data-filter="open">Open</button>
       </div>
 
-      <!-- Unified Order Chip: Inline Ship Date, Order #, & Confirmation-Protected Clear -->
-      <div class="order-chip" aria-label="Shipment information">
+      <!-- Unified Green Order Chip: Inline Ship Date, Order #, & Confirmation-Protected Clear -->
+      <div class="order-chip chip-green" aria-label="Shipment information">
         <span class="chip-sep" aria-hidden="true">SHIP</span>
         <input
           type="text"
-          class="chip-input chip-date ink-orange"
+          class="chip-input chip-date ink-green"
           id="shipDateInput"
           aria-label="Ship Date"
           placeholder="Date"
@@ -54,8 +54,8 @@
           type="button"
           class="chip-clear-btn"
           id="clearOrderBtn"
-          title="Clear weekly counts while keeping product names"
-          aria-label="Clear weekly counts"
+          title="Clear list for a fresh week (or clear counts only)"
+          aria-label="Clear list or counts"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
         </button>
@@ -115,6 +115,6 @@
   <!-- Subtle Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./app.js?v=1"></script>
+  <script type="module" src="./app.js?v=2"></script>
 </body>
 </html>

@@ -1,16 +1,19 @@
 import {
   DEFAULT_EDIT_PIN,
+  TARGET_LEFT_ROWS,
   loadState,
   normalizeItem,
   normalizeState,
+  parseNullableCount,
+  parsePalletNumber,
   saveState,
   uid,
-} from './data.js?v=1';
+} from './data.js?v=2';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=1';
+} from './sync.js?v=2';
 
 // ---------- Application State ----------
 const THEME_STORAGE_KEY = 'mixed-pallets:theme';
@@ -21,6 +24,8 @@ const THEME_META_COLORS = {
   nord: '#222730',
   white: '#f5f5f5',
 };
+
+const FIELD_ORDER = ['name', 'ordered', 'onHand', 'pallet'];
 
 let state = loadState();
 let activeFilter = 'all'; // 'all' | 'open'
@@ -41,7 +46,6 @@ let isEditUnlocked = (() => {
 })();
 
 let historyStack = [];
-let editingNameKey = null; // `${col}:${itemId}`
 let openPopoverCtx = null;
 let toastTimer = null;
 let pendingRemoteState = null;
@@ -73,9 +77,9 @@ function cloneState(s) {
   return JSON.parse(JSON.stringify(s));
 }
 
-function pushUndoSnapshot() {
-  historyStack.push(cloneState(state));
-  if (historyStack.length > 40) historyStack.shift();
+function pushUndoSnapshot(snapshot = null) {
+  historyStack.push(snapshot || cloneState(state));
+  if (historyStack.length > 50) historyStack.shift();
 }
 
 function mutate(fn, toastMessage = null) {
@@ -107,12 +111,9 @@ function setEditUnlocked(unlocked) {
     localStorage.setItem(EDIT_UNLOCKED_KEY, isEditUnlocked ? 'true' : 'false');
   } catch {}
   applyEditLockUI();
-  if (!isEditUnlocked) {
-    editingNameKey = null;
-    closePopover();
-    render();
-  } else if (syncManager && syncManager.isConfigured()) {
-    // If cloud board has no data yet, seed it gently once unlocked
+  closePopover();
+  render();
+  if (isEditUnlocked && syncManager && syncManager.isConfigured()) {
     syncManager.pullNow(true).then((res) => {
       if (res?.ok && !res.hasData) {
         syncManager.pushNow();
@@ -125,7 +126,10 @@ function applyEditLockUI() {
   document.body.classList.toggle('is-readonly', !isEditUnlocked);
 
   for (const inp of [shipDateInput, orderNumInput]) {
-    if (inp) inp.readOnly = !isEditUnlocked;
+    if (inp) {
+      inp.readOnly = !isEditUnlocked;
+      inp.tabIndex = isEditUnlocked ? 0 : -1;
+    }
   }
 
   if (lockPillBtn && lockIconEl && lockLabelEl) {
@@ -143,7 +147,6 @@ function applyEditLockUI() {
 function canApplyRemoteNow() {
   if (isDraggingNow) return false;
   if (!popoverEl.hidden) return false;
-  if (editingNameKey) return false;
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return false;
   return true;
 }
@@ -186,8 +189,8 @@ function showToast(message, showUndo = false) {
 function createCheckSvg() {
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '20');
-  svg.setAttribute('height', '20');
+  svg.setAttribute('width', '19');
+  svg.setAttribute('height', '19');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', 'none');
   svg.setAttribute('aria-hidden', 'true');
@@ -205,7 +208,7 @@ function createCheckSvg() {
 function createDragSvg() {
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '13');
+  svg.setAttribute('width', '12');
   svg.setAttribute('height', '16');
   svg.setAttribute('viewBox', '0 0 12 16');
   svg.setAttribute('fill', 'currentColor');
@@ -228,8 +231,8 @@ function createDragSvg() {
 function createPencilSvg() {
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '14');
-  svg.setAttribute('height', '14');
+  svg.setAttribute('width', '13');
+  svg.setAttribute('height', '13');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
@@ -242,20 +245,29 @@ function createPencilSvg() {
 }
 
 // ---------- Helpers ----------
+function getAllItemsFlat() {
+  return [
+    ...(state.columns.left || []).map((item) => ({ col: 'left', item })),
+    ...(state.columns.right || []).map((item) => ({ col: 'right', item })),
+  ];
+}
+
 function getItem(colKey, itemId) {
   return (state.columns[colKey] || []).find((i) => i.id === itemId) || null;
 }
 
-function findItemLocation(itemId) {
-  for (const col of ['left', 'right']) {
-    const idx = (state.columns[col] || []).findIndex((i) => i.id === itemId);
-    if (idx !== -1) return { col, idx, item: state.columns[col][idx] };
-  }
-  return null;
-}
-
 function isOnHandMet(item) {
   return item.ordered !== null && item.ordered > 0 && item.onHand !== null && item.onHand >= item.ordered;
+}
+
+function isRowBlank(item) {
+  return (
+    !item.name.trim() &&
+    item.ordered === null &&
+    item.onHand === null &&
+    !item.completed &&
+    item.pallet === null
+  );
 }
 
 function applyAutoCompletion(item, prevMet) {
@@ -275,6 +287,137 @@ function matchesFilter(item) {
   return true;
 }
 
+function getPalletColorClass(pallet) {
+  if (!pallet || pallet < 1) return '';
+  const bucket = ((pallet - 1) % 7) + 1;
+  return `plt-${bucket}`;
+}
+
+function focusCell(itemId, field, selectAll = true) {
+  const sel = `input[data-item-id="${CSS.escape(itemId)}"][data-field="${field}"]`;
+  const el = document.querySelector(sel);
+  if (!el) return false;
+  el.focus();
+  if (selectAll && el.value) {
+    el.select();
+  }
+  return true;
+}
+
+// Update only the visual classes of a single row in-place (no DOM rebuild -> never drops focus!)
+function syncRowVisuals(rowEl, item) {
+  rowEl.classList.toggle('is-dimmed', !matchesFilter(item));
+
+  const nameWrap = rowEl.querySelector('.product-name-wrap');
+  if (nameWrap) {
+    nameWrap.classList.toggle('state-complete', item.completed);
+    nameWrap.classList.toggle(
+      'state-ordered',
+      !item.completed && item.ordered !== null && item.ordered > 0
+    );
+    nameWrap.classList.toggle(
+      'is-unassigned',
+      !item.completed && (item.ordered === null || item.ordered === 0)
+    );
+  }
+
+  const orderedInput = rowEl.querySelector('input[data-field="ordered"]');
+  if (orderedInput) {
+    orderedInput.classList.toggle('is-empty', item.ordered === null);
+  }
+
+  const onHandInput = rowEl.querySelector('input[data-field="onHand"]');
+  if (onHandInput) {
+    onHandInput.classList.toggle('is-empty', item.onHand === null);
+    onHandInput.classList.toggle('is-met', isOnHandMet(item));
+  }
+
+  const checkBtn = rowEl.querySelector('.check-btn');
+  if (checkBtn) {
+    checkBtn.classList.toggle('is-checked', item.completed);
+    checkBtn.classList.toggle('is-unchecked', !item.completed);
+    checkBtn.setAttribute('aria-pressed', String(item.completed));
+    checkBtn.title = item.completed ? 'Complete (click to uncheck)' : 'Mark complete';
+  }
+
+  const palletInput = rowEl.querySelector('input[data-field="pallet"]');
+  if (palletInput) {
+    palletInput.classList.toggle('is-empty', item.pallet === null);
+    for (let i = 1; i <= 7; i++) {
+      palletInput.classList.remove(`plt-${i}`);
+    }
+    const cls = getPalletColorClass(item.pallet);
+    if (cls) palletInput.classList.add(cls);
+  }
+}
+
+// ---------- Column-First Keyboard Navigation Engine ----------
+// Enter & Tab cycle TOP-TO-BOTTOM through the SAME column (Left 1..N -> Right 1..M)!
+function handleColumnAdvance(colKey, itemId, field, direction, keyType) {
+  const flat = getAllItemsFlat();
+  const flatIdx = flat.findIndex((entry) => entry.item.id === itemId);
+  if (flatIdx === -1) return;
+
+  const currentItem = flat[flatIdx].item;
+
+  // Special workflow for Product Name column when pressing Enter at the very end of the list:
+  if (field === 'name' && direction === 1 && keyType === 'enter' && flatIdx === flat.length - 1) {
+    // If the user hit Enter on a trailing blank row (finished typing names!), remove it & jump to Ordered #1!
+    if (isRowBlank(currentItem) && flat.length > 1) {
+      const firstId = flat[0].item.id;
+      state.columns[colKey] = state.columns[colKey].filter((i) => i.id !== itemId);
+      saveState(state);
+      if (syncManager) syncManager.schedulePush();
+      render();
+      focusCell(firstId, 'ordered', true);
+      return;
+    }
+
+    // Otherwise, append the next blank row seamlessly (flow into Right once Left hits TARGET_LEFT_ROWS!)
+    if (currentItem.name.trim()) {
+      const nextCol =
+        colKey === 'left' &&
+        state.columns.left.length >= TARGET_LEFT_ROWS &&
+        state.columns.right.length === 0
+          ? 'right'
+          : colKey;
+      const newItem = normalizeItem({ id: uid('mp'), name: '' });
+      pushUndoSnapshot();
+      state.columns[nextCol].push(newItem);
+      saveState(state);
+      if (syncManager) syncManager.schedulePush();
+      render();
+      focusCell(newItem.id, 'name', false);
+      return;
+    }
+  }
+
+  // Normal vertical movement within the same column across Left -> Right
+  const nextFlatIdx = flatIdx + direction;
+  if (nextFlatIdx >= 0 && nextFlatIdx < flat.length) {
+    focusCell(flat[nextFlatIdx].item.id, field, true);
+    return;
+  }
+
+  // Reached bottom or top of the current column:
+  // On Tab or Enter (not Arrow keys), cleanly roll over to the next/previous column's top/bottom!
+  if (keyType === 'tab' || keyType === 'enter') {
+    const fieldIdx = FIELD_ORDER.indexOf(field);
+    const nextFieldIdx = fieldIdx + direction;
+    if (nextFieldIdx >= 0 && nextFieldIdx < FIELD_ORDER.length) {
+      const targetEntry = direction === 1 ? flat[0] : flat[flat.length - 1];
+      if (targetEntry) {
+        focusCell(targetEntry.item.id, FIELD_ORDER[nextFieldIdx], true);
+      }
+      return;
+    }
+    // End of last column (Pallet) on Enter: blur cleanly
+    if (keyType === 'enter' && direction === 1) {
+      document.activeElement?.blur();
+    }
+  }
+}
+
 // ---------- Rendering ----------
 function renderHeaderAndControls() {
   if (document.activeElement !== shipDateInput) {
@@ -292,7 +435,7 @@ function renderHeaderAndControls() {
 function renderColumnCard(colKey, cardEl) {
   cardEl.innerHTML = '';
 
-  // Minimal column labels for Ordered / On Hand / Done clarity
+  // Minimal aligned column headers: Product | Ordered | On Hand | Done | Pallet
   const labels = document.createElement('div');
   labels.className = 'column-labels';
   labels.innerHTML = `
@@ -301,18 +444,28 @@ function renderColumnCard(colKey, cardEl) {
     <span class="col-lbl-center">Ordered</span>
     <span class="col-lbl-center">On Hand</span>
     <span class="col-lbl-center">Done</span>
+    <span class="col-lbl-center">Pallet</span>
     <span class="col-lbl-edit" aria-hidden="true"></span>
   `;
   cardEl.appendChild(labels);
 
-  // Item List
   const listEl = document.createElement('div');
   listEl.className = 'item-list';
   listEl.dataset.column = colKey;
 
   const items = state.columns[colKey] || [];
-  for (let idx = 0; idx < items.length; idx++) {
-    listEl.appendChild(renderItemRow(colKey, items[idx], idx));
+  if (items.length === 0) {
+    const hint = document.createElement('div');
+    hint.className = 'empty-col-hint';
+    hint.textContent =
+      colKey === 'right'
+        ? `Items ${TARGET_LEFT_ROWS + 1}+ continue here automatically, or click + Add item`
+        : 'Click + Add item to start your list';
+    listEl.appendChild(hint);
+  } else {
+    for (let idx = 0; idx < items.length; idx++) {
+      listEl.appendChild(renderItemRow(colKey, items[idx], idx));
+    }
   }
 
   cardEl.appendChild(listEl);
@@ -324,19 +477,138 @@ function renderColumnCard(colKey, cardEl) {
   addBtn.innerHTML = '<span>+</span><span>Add item</span>';
   addBtn.addEventListener('click', () => {
     if (!isEditUnlocked) return;
-    const newItem = normalizeItem({
-      id: uid('mp'),
-      name: '',
-      ordered: null,
-      onHand: null,
-      completed: false,
-    });
-    editingNameKey = `${colKey}:${newItem.id}`;
+    const newItem = normalizeItem({ id: uid('mp'), name: '' });
     mutate(() => {
       state.columns[colKey].push(newItem);
     });
+    focusCell(newItem.id, 'name', false);
   });
   cardEl.appendChild(addBtn);
+}
+
+function bindCellInputLifecycle(inputEl, colKey, itemId, field, rowEl) {
+  let snapshotBeforeFocus = null;
+  let valueBeforeFocus = null;
+
+  inputEl.addEventListener('focus', () => {
+    if (!isEditUnlocked) return;
+    snapshotBeforeFocus = cloneState(state);
+    const current = getItem(colKey, itemId);
+    valueBeforeFocus = current ? current[field] : null;
+    if (field !== 'name' && inputEl.value) {
+      queueMicrotask(() => inputEl.select());
+    }
+  });
+
+  inputEl.addEventListener('input', () => {
+    if (!isEditUnlocked) return;
+    const target = getItem(colKey, itemId);
+    if (!target) return;
+
+    if (field === 'name') {
+      target.name = inputEl.value;
+    } else if (field === 'ordered') {
+      const cleaned = inputEl.value.replace(/[^0-9]/g, '');
+      if (inputEl.value !== cleaned) inputEl.value = cleaned;
+      const prevMet = isOnHandMet(target);
+      target.ordered = parseNullableCount(cleaned);
+      applyAutoCompletion(target, prevMet);
+    } else if (field === 'onHand') {
+      const cleaned = inputEl.value.replace(/[^0-9]/g, '');
+      if (inputEl.value !== cleaned) inputEl.value = cleaned;
+      const prevMet = isOnHandMet(target);
+      target.onHand = parseNullableCount(cleaned);
+      applyAutoCompletion(target, prevMet);
+    } else if (field === 'pallet') {
+      const cleaned = inputEl.value.replace(/[^0-9]/g, '').slice(0, 2);
+      if (inputEl.value !== cleaned) inputEl.value = cleaned;
+      target.pallet = parsePalletNumber(cleaned);
+    }
+
+    syncRowVisuals(rowEl, target);
+    saveState(state);
+    if (syncManager) syncManager.schedulePush();
+  });
+
+  inputEl.addEventListener('blur', () => {
+    if (!isEditUnlocked) return;
+    const target = getItem(colKey, itemId);
+    if (target) {
+      if (field === 'name') {
+        const trimmed = inputEl.value.trim();
+        if (target.name !== trimmed) {
+          target.name = trimmed;
+          inputEl.value = trimmed;
+          saveState(state);
+          if (syncManager) syncManager.schedulePush();
+        }
+      }
+      if (snapshotBeforeFocus && target[field] !== valueBeforeFocus) {
+        pushUndoSnapshot(snapshotBeforeFocus);
+      }
+    }
+    snapshotBeforeFocus = null;
+    setTimeout(applyPendingRemoteIfSafe, 140);
+  });
+
+  inputEl.addEventListener('keydown', (e) => {
+    if (!isEditUnlocked) return;
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      // Commit snapshot if value changed before moving
+      const target = getItem(colKey, itemId);
+      if (target && snapshotBeforeFocus && target[field] !== valueBeforeFocus) {
+        pushUndoSnapshot(snapshotBeforeFocus);
+        snapshotBeforeFocus = null;
+        valueBeforeFocus = target[field];
+      }
+      handleColumnAdvance(colKey, itemId, field, e.shiftKey ? -1 : 1, 'enter');
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const target = getItem(colKey, itemId);
+      if (target && snapshotBeforeFocus && target[field] !== valueBeforeFocus) {
+        pushUndoSnapshot(snapshotBeforeFocus);
+        snapshotBeforeFocus = null;
+        valueBeforeFocus = target[field];
+      }
+      handleColumnAdvance(colKey, itemId, field, e.shiftKey ? -1 : 1, 'tab');
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      handleColumnAdvance(colKey, itemId, field, 1, 'arrow');
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      handleColumnAdvance(colKey, itemId, field, -1, 'arrow');
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      const target = getItem(colKey, itemId);
+      const flat = getAllItemsFlat();
+      if (field === 'name' && target && isRowBlank(target) && flat.length > 1) {
+        state.columns[colKey] = state.columns[colKey].filter((i) => i.id !== itemId);
+        saveState(state);
+        if (syncManager) syncManager.schedulePush();
+        render();
+        return;
+      }
+      inputEl.blur();
+    } else if (e.key === 'Backspace' && field === 'name' && inputEl.value === '') {
+      const flat = getAllItemsFlat();
+      const target = getItem(colKey, itemId);
+      if (target && isRowBlank(target) && flat.length > 1) {
+        e.preventDefault();
+        const flatIdx = flat.findIndex((entry) => entry.item.id === itemId);
+        const prevEntry = flat[Math.max(0, flatIdx - 1)];
+        pushUndoSnapshot();
+        state.columns[colKey] = state.columns[colKey].filter((i) => i.id !== itemId);
+        saveState(state);
+        if (syncManager) syncManager.schedulePush();
+        render();
+        if (prevEntry && prevEntry.item.id !== itemId) {
+          focusCell(prevEntry.item.id, 'name', false);
+        }
+      }
+    }
+  });
 }
 
 function renderItemRow(colKey, item, index) {
@@ -346,14 +618,11 @@ function renderItemRow(colKey, item, index) {
   row.dataset.itemId = item.id;
   row.dataset.index = String(index);
 
-  if (!matchesFilter(item)) {
-    row.classList.add('is-dimmed');
-  }
-
   // 1. Drag Handle
   const handle = document.createElement('button');
   handle.type = 'button';
   handle.className = 'drag-handle';
+  handle.tabIndex = -1;
   handle.title = 'Drag to reorder or move between columns (or Alt+Arrows)';
   handle.setAttribute('aria-label', `Reorder ${item.name || 'item'}`);
   handle.appendChild(createDragSvg());
@@ -376,147 +645,107 @@ function renderItemRow(colKey, item, index) {
   });
   row.appendChild(handle);
 
-  // 2. Product Name Framed Bubble (click to inline-rename)
+  // 2. Product Name Framed Inline Input
   const nameWrap = document.createElement('div');
   nameWrap.className = 'product-name-wrap';
-  const rowKey = `${colKey}:${item.id}`;
 
-  if (editingNameKey === rowKey && isEditUnlocked) {
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.className = 'product-name-input';
-    input.value = item.name;
-    input.placeholder = 'Product name…';
-
-    let finished = false;
-    const finishRename = (save) => {
-      if (finished) return;
-      finished = true;
-      editingNameKey = null;
-      const trimmed = input.value.trim();
-      if (save && trimmed && trimmed !== item.name) {
-        mutate(() => {
-          const target = getItem(colKey, item.id);
-          if (target) target.name = trimmed;
-        });
-      } else if (save && !trimmed && !item.name) {
-        state.columns[colKey] = state.columns[colKey].filter((i) => i.id !== item.id);
-        saveState(state);
-        if (syncManager) syncManager.schedulePush();
-        render();
-      } else {
-        render();
-      }
-      queueMicrotask(applyPendingRemoteIfSafe);
-    };
-
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        finishRename(true);
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        finishRename(false);
-      }
-    });
-    input.addEventListener('blur', () => finishRename(true));
-    nameWrap.appendChild(input);
-
-    queueMicrotask(() => {
-      input.focus();
-      input.select();
-    });
-  } else {
-    const nameBtn = document.createElement('button');
-    nameBtn.type = 'button';
-    nameBtn.className = 'product-name-btn';
-    if (item.completed) {
-      nameBtn.classList.add('state-complete');
-    } else if (item.ordered !== null && item.ordered > 0) {
-      nameBtn.classList.add('state-ordered');
-    } else {
-      nameBtn.classList.add('is-unassigned');
-    }
-    const nameText = document.createElement('span');
-    nameText.className = 'product-name-text';
-    nameText.textContent = item.name || 'Untitled';
-    nameBtn.appendChild(nameText);
-    nameBtn.title = isEditUnlocked ? 'Click to rename product' : item.name || 'Untitled';
-    nameBtn.addEventListener('click', () => {
-      if (!isEditUnlocked) return;
-      closePopover();
-      editingNameKey = rowKey;
-      render();
-    });
-    nameWrap.appendChild(nameBtn);
-  }
+  const nameInput = document.createElement('input');
+  nameInput.type = 'text';
+  nameInput.className = 'cell-name-input';
+  nameInput.dataset.itemId = item.id;
+  nameInput.dataset.field = 'name';
+  nameInput.value = item.name;
+  nameInput.placeholder = 'Product name…';
+  nameInput.autocomplete = 'off';
+  nameInput.spellcheck = false;
+  nameInput.enterKeyHint = 'next';
+  nameInput.readOnly = !isEditUnlocked;
+  nameInput.tabIndex = isEditUnlocked ? 0 : -1;
+  nameInput.setAttribute('aria-label', `Product name ${index + 1}`);
+  bindCellInputLifecycle(nameInput, colKey, item.id, 'name', row);
+  nameWrap.appendChild(nameInput);
   row.appendChild(nameWrap);
 
-  // 3. Ordered Count Bubble
-  const orderedBtn = document.createElement('button');
-  orderedBtn.type = 'button';
-  orderedBtn.className = 'count-btn is-ordered';
-  if (item.ordered === null) {
-    orderedBtn.classList.add('is-empty');
-    orderedBtn.textContent = '—';
-    orderedBtn.title = 'Set ordered count';
-  } else {
-    orderedBtn.textContent = String(item.ordered);
-    orderedBtn.title = `${item.ordered} ordered — click to edit`;
-  }
-  orderedBtn.addEventListener('click', () => {
-    if (!isEditUnlocked) return;
-    openCountPopover(colKey, item.id, 'ordered', orderedBtn);
-  });
-  row.appendChild(orderedBtn);
+  // 3. Ordered Inline Numeric Input (Green)
+  const orderedInput = document.createElement('input');
+  orderedInput.type = 'text';
+  orderedInput.inputMode = 'numeric';
+  orderedInput.className = 'cell-num-input is-ordered';
+  orderedInput.dataset.itemId = item.id;
+  orderedInput.dataset.field = 'ordered';
+  orderedInput.value = item.ordered === null ? '' : String(item.ordered);
+  orderedInput.placeholder = '—';
+  orderedInput.autocomplete = 'off';
+  orderedInput.enterKeyHint = 'next';
+  orderedInput.readOnly = !isEditUnlocked;
+  orderedInput.tabIndex = isEditUnlocked ? 0 : -1;
+  orderedInput.setAttribute('aria-label', `${item.name || 'Item'} ordered count`);
+  bindCellInputLifecycle(orderedInput, colKey, item.id, 'ordered', row);
+  row.appendChild(orderedInput);
 
-  // 4. On Hand Count Bubble
-  const onHandBtn = document.createElement('button');
-  onHandBtn.type = 'button';
-  onHandBtn.className = 'count-btn is-onhand';
-  if (item.onHand === null) {
-    onHandBtn.classList.add('is-empty');
-    onHandBtn.textContent = '—';
-    onHandBtn.title = 'Set on-hand count';
-  } else {
-    onHandBtn.textContent = String(item.onHand);
-    if (isOnHandMet(item)) {
-      onHandBtn.classList.add('is-met');
-    }
-    onHandBtn.title = `${item.onHand} on hand — click to edit`;
-  }
-  onHandBtn.addEventListener('click', () => {
-    if (!isEditUnlocked) return;
-    openCountPopover(colKey, item.id, 'onHand', onHandBtn);
-  });
-  row.appendChild(onHandBtn);
+  // 4. On Hand Inline Numeric Input
+  const onHandInput = document.createElement('input');
+  onHandInput.type = 'text';
+  onHandInput.inputMode = 'numeric';
+  onHandInput.className = 'cell-num-input is-onhand';
+  onHandInput.dataset.itemId = item.id;
+  onHandInput.dataset.field = 'onHand';
+  onHandInput.value = item.onHand === null ? '' : String(item.onHand);
+  onHandInput.placeholder = '—';
+  onHandInput.autocomplete = 'off';
+  onHandInput.enterKeyHint = 'next';
+  onHandInput.readOnly = !isEditUnlocked;
+  onHandInput.tabIndex = isEditUnlocked ? 0 : -1;
+  onHandInput.setAttribute('aria-label', `${item.name || 'Item'} on hand count`);
+  bindCellInputLifecycle(onHandInput, colKey, item.id, 'onHand', row);
+  row.appendChild(onHandInput);
 
-  // 5. Complete Checkmark Button
+  // 5. Complete Checkmark Button (One-Click Toggle)
   const checkCell = document.createElement('div');
   checkCell.className = 'check-cell';
   const checkBtn = document.createElement('button');
   checkBtn.type = 'button';
-  checkBtn.className = `check-btn ${item.completed ? 'is-checked' : 'is-unchecked'}`;
-  checkBtn.title = item.completed ? 'Complete (click to uncheck)' : 'Mark complete';
-  checkBtn.setAttribute('aria-label', `${item.completed ? 'Uncheck' : 'Complete'} ${item.name || 'item'}`);
-  checkBtn.setAttribute('aria-pressed', String(item.completed));
+  checkBtn.className = 'check-btn';
+  checkBtn.tabIndex = -1;
+  checkBtn.setAttribute('aria-label', `Toggle complete for ${item.name || 'item'}`);
   checkBtn.appendChild(createCheckSvg());
   checkBtn.addEventListener('click', () => {
     if (!isEditUnlocked) return;
-    mutate(() => {
-      const target = getItem(colKey, item.id);
-      if (!target) return;
-      target.completed = !target.completed;
-    });
+    pushUndoSnapshot();
+    const target = getItem(colKey, item.id);
+    if (!target) return;
+    target.completed = !target.completed;
+    syncRowVisuals(row, target);
+    saveState(state);
+    if (syncManager) syncManager.schedulePush();
   });
   checkCell.appendChild(checkBtn);
   row.appendChild(checkCell);
 
-  // 6. Row Edit Button
+  // 6. Pallet Assignment Inline Input (1–7+)
+  const palletInput = document.createElement('input');
+  palletInput.type = 'text';
+  palletInput.inputMode = 'numeric';
+  palletInput.maxLength = 2;
+  palletInput.className = 'cell-pallet-input';
+  palletInput.dataset.itemId = item.id;
+  palletInput.dataset.field = 'pallet';
+  palletInput.value = item.pallet === null ? '' : String(item.pallet);
+  palletInput.placeholder = '—';
+  palletInput.autocomplete = 'off';
+  palletInput.enterKeyHint = 'next';
+  palletInput.readOnly = !isEditUnlocked;
+  palletInput.tabIndex = isEditUnlocked ? 0 : -1;
+  palletInput.setAttribute('aria-label', `${item.name || 'Item'} pallet number`);
+  bindCellInputLifecycle(palletInput, colKey, item.id, 'pallet', row);
+  row.appendChild(palletInput);
+
+  // 7. Row Edit / Quick Pallet Picker / Delete Button
   const editBtn = document.createElement('button');
   editBtn.type = 'button';
   editBtn.className = 'row-edit-btn';
-  editBtn.title = 'Edit item or delete';
+  editBtn.tabIndex = -1;
+  editBtn.title = 'Edit item, pick pallet, or delete';
   editBtn.setAttribute('aria-label', `Edit ${item.name || 'item'}`);
   editBtn.appendChild(createPencilSvg());
   editBtn.addEventListener('click', () => {
@@ -525,6 +754,7 @@ function renderItemRow(colKey, item, index) {
   });
   row.appendChild(editBtn);
 
+  syncRowVisuals(row, item);
   return row;
 }
 
@@ -572,158 +802,7 @@ function closePopover() {
 
 popoverBackdrop.addEventListener('click', closePopover);
 
-// ---------- Fast Numeric Count Popover (Ordered / On Hand) ----------
-function openCountPopover(colKey, itemId, field, anchorEl) {
-  const item = getItem(colKey, itemId);
-  if (!item) return;
-  openPopoverCtx = { type: 'count', colKey, itemId, field, anchorEl };
-
-  const isOrdered = field === 'ordered';
-  const titleLabel = isOrdered ? 'Ordered Count' : 'On Hand Count';
-  const inkClass = isOrdered ? 'ink-orange' : 'ink-blue';
-  let draftVal = item[field];
-
-  const renderCountBody = () => {
-    const displayStr = draftVal === null ? '' : String(draftVal);
-    const orderedTarget = item.ordered;
-
-    popoverEl.innerHTML = `
-      <div class="pop-header">
-        <div>
-          <h3 class="pop-title">${escapeHtml(item.name || 'Item')}</h3>
-          <div class="pop-subtitle">${titleLabel}${!isOrdered && orderedTarget !== null ? ` · Ordered: ${orderedTarget}` : ''}</div>
-        </div>
-        <button type="button" class="pop-close" data-close aria-label="Close">&times;</button>
-      </div>
-
-      <div class="pop-section">
-        <label class="pop-label" for="countInput">${isOrdered ? 'Cases / units ordered' : 'Cases / units on hand'}</label>
-        <div class="stepper-row">
-          <button type="button" class="step-btn" data-step="-1" aria-label="Decrease">−</button>
-          <input id="countInput" type="text" inputmode="numeric" class="pop-input center ${inkClass}" value="${escapeAttr(displayStr)}" placeholder="0" autocomplete="off" />
-          <button type="button" class="step-btn" data-step="1" aria-label="Increase">+</button>
-        </div>
-        <div class="quick-row">
-          <button type="button" class="chip-toggle" data-step="1">+1</button>
-          <button type="button" class="chip-toggle" data-step="4">+4</button>
-          <button type="button" class="chip-toggle" data-step="5">+5</button>
-          ${
-            !isOrdered && orderedTarget !== null && orderedTarget > 0
-              ? `<button type="button" class="chip-toggle active-green" data-match-ordered>Match Ordered (${orderedTarget})</button>`
-              : ''
-          }
-          <button type="button" class="chip-toggle" data-set-zero>0</button>
-          <button type="button" class="chip-toggle" data-set-blank>Blank</button>
-        </div>
-      </div>
-
-      <div class="pop-footer">
-        <span class="inline-hint">${!isOrdered && orderedTarget ? `Auto-completes at ${orderedTarget}` : 'Press Enter to save'}</span>
-        <button type="button" class="btn-primary" data-save-count>Done</button>
-      </div>
-    `;
-
-    const input = popoverEl.querySelector('#countInput');
-
-    const parseInput = (raw) => {
-      const cleaned = raw.trim();
-      if (!cleaned) {
-        draftVal = null;
-        return;
-      }
-      const digits = cleaned.replace(/[^0-9]/g, '');
-      draftVal = digits === '' ? null : parseInt(digits, 10);
-    };
-
-    const commitCount = () => {
-      parseInput(input.value);
-      if (draftVal !== item[field]) {
-        mutate(() => {
-          const target = getItem(colKey, itemId);
-          if (!target) return;
-          const prevMet = isOnHandMet(target);
-          target[field] = draftVal;
-          applyAutoCompletion(target, prevMet);
-        });
-      }
-      closePopover();
-    };
-
-    popoverEl.querySelector('[data-close]').addEventListener('click', closePopover);
-    popoverEl.querySelector('[data-save-count]').addEventListener('click', commitCount);
-
-    for (const btn of popoverEl.querySelectorAll('[data-step]')) {
-      btn.addEventListener('click', () => {
-        parseInput(input.value);
-        const delta = parseInt(btn.dataset.step, 10);
-        if (draftVal === null) {
-          draftVal = Math.max(0, delta);
-        } else {
-          draftVal = Math.max(0, draftVal + delta);
-        }
-        renderCountBody();
-        popoverEl.querySelector('#countInput').focus();
-      });
-    }
-
-    const matchBtn = popoverEl.querySelector('[data-match-ordered]');
-    if (matchBtn) {
-      matchBtn.addEventListener('click', () => {
-        draftVal = orderedTarget;
-        mutate(() => {
-          const target = getItem(colKey, itemId);
-          if (!target) return;
-          const prevMet = isOnHandMet(target);
-          target.onHand = orderedTarget;
-          applyAutoCompletion(target, prevMet);
-        });
-        closePopover();
-      });
-    }
-
-    popoverEl.querySelector('[data-set-zero]').addEventListener('click', () => {
-      draftVal = 0;
-      renderCountBody();
-      popoverEl.querySelector('#countInput').focus();
-    });
-
-    popoverEl.querySelector('[data-set-blank]').addEventListener('click', () => {
-      draftVal = null;
-      renderCountBody();
-      popoverEl.querySelector('#countInput').focus();
-    });
-
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        commitCount();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        closePopover();
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        parseInput(input.value);
-        draftVal = (draftVal === null ? 0 : draftVal) + 1;
-        renderCountBody();
-        popoverEl.querySelector('#countInput').focus();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        parseInput(input.value);
-        draftVal = Math.max(0, (draftVal === null ? 0 : draftVal) - 1);
-        renderCountBody();
-        popoverEl.querySelector('#countInput').focus();
-      }
-    });
-  };
-
-  renderCountBody();
-  positionPopover(anchorEl);
-  const input = popoverEl.querySelector('#countInput');
-  input.focus();
-  input.select();
-}
-
-// ---------- Full Item Edit Popover ----------
+// ---------- Full Item Edit Popover (Quick 1-7 Pallet Picker, Move Col, Delete) ----------
 function openItemEditPopover(colKey, itemId, anchorEl) {
   const item = getItem(colKey, itemId);
   if (!item) return;
@@ -732,6 +811,13 @@ function openItemEditPopover(colKey, itemId, anchorEl) {
   const draft = { ...item, column: colKey };
 
   const renderEditBody = () => {
+    const palletButtons = [1, 2, 3, 4, 5, 6, 7]
+      .map(
+        (num) =>
+          `<button type="button" class="pallet-pick-btn ${draft.pallet === num ? 'is-selected' : ''}" data-pick-pallet="${num}">${num}</button>`
+      )
+      .join('');
+
     popoverEl.innerHTML = `
       <div class="pop-header">
         <div>
@@ -749,11 +835,19 @@ function openItemEditPopover(colKey, itemId, anchorEl) {
       <div class="pop-section" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <div>
           <label class="pop-label" for="popOrdered">Ordered</label>
-          <input id="popOrdered" type="text" inputmode="numeric" class="pop-input center ink-orange" value="${draft.ordered === null ? '' : draft.ordered}" placeholder="—" autocomplete="off" />
+          <input id="popOrdered" type="text" inputmode="numeric" class="pop-input center ink-green" value="${draft.ordered === null ? '' : draft.ordered}" placeholder="—" autocomplete="off" />
         </div>
         <div>
           <label class="pop-label" for="popOnHand">On Hand</label>
           <input id="popOnHand" type="text" inputmode="numeric" class="pop-input center ink-blue" value="${draft.onHand === null ? '' : draft.onHand}" placeholder="—" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="pop-section">
+        <span class="pop-label">Mixed Pallet #</span>
+        <div class="pallet-picker-row">
+          ${palletButtons}
+          <button type="button" class="pallet-pick-btn ${draft.pallet === null ? 'is-selected' : ''}" data-pick-pallet="" title="Unassign pallet">—</button>
         </div>
       </div>
 
@@ -789,18 +883,19 @@ function openItemEditPopover(colKey, itemId, anchorEl) {
     const orderedInput = popoverEl.querySelector('#popOrdered');
     const onHandInput = popoverEl.querySelector('#popOnHand');
 
-    const parseOptNum = (val) => {
-      const cleaned = String(val || '').trim();
-      if (!cleaned) return null;
-      const digits = cleaned.replace(/[^0-9]/g, '');
-      return digits === '' ? null : parseInt(digits, 10);
-    };
-
     const syncDraftInputs = () => {
       draft.name = nameInput.value;
-      draft.ordered = parseOptNum(orderedInput.value);
-      draft.onHand = parseOptNum(onHandInput.value);
+      draft.ordered = parseNullableCount(orderedInput.value);
+      draft.onHand = parseNullableCount(onHandInput.value);
     };
+
+    for (const pBtn of popoverEl.querySelectorAll('[data-pick-pallet]')) {
+      pBtn.addEventListener('click', () => {
+        syncDraftInputs();
+        draft.pallet = parsePalletNumber(pBtn.dataset.pickPallet);
+        renderEditBody();
+      });
+    }
 
     for (const colBtn of popoverEl.querySelectorAll('[data-item-col]')) {
       colBtn.addEventListener('click', () => {
@@ -826,16 +921,15 @@ function openItemEditPopover(colKey, itemId, anchorEl) {
 
     const saveItem = () => {
       syncDraftInputs();
-      const nextName = draft.name.trim() || item.name || 'Untitled';
       const prevMet = isOnHandMet(item);
       const nextItem = normalizeItem({
         id: item.id,
-        name: nextName,
+        name: draft.name.trim(),
         ordered: draft.ordered,
         onHand: draft.onHand,
         completed: draft.completed,
+        pallet: draft.pallet,
       });
-      // Auto-complete if numbers changed to meet ordered and user didn't explicitly uncheck
       if (draft.ordered !== item.ordered || draft.onHand !== item.onHand) {
         if (draft.completed === item.completed) {
           applyAutoCompletion(nextItem, prevMet);
@@ -897,6 +991,7 @@ function startItemPointerDrag(e, colKey, itemId, rowEl) {
   if (e.button !== 0 && e.pointerType === 'mouse') return;
   e.preventDefault();
   closePopover();
+  document.activeElement?.blur();
 
   const leftList = leftCardEl.querySelector('.item-list');
   const rightList = rightCardEl.querySelector('.item-list');
@@ -926,8 +1021,8 @@ function startItemPointerDrag(e, colKey, itemId, rowEl) {
 
   const animateShift = (mutateDom) => {
     const allSiblings = [
-      ...Array.from(leftList.children),
-      ...Array.from(rightList.children),
+      ...Array.from(leftList.querySelectorAll('.item-row')),
+      ...Array.from(rightList.querySelectorAll('.item-row')),
     ].filter((el) => el !== rowEl);
     const before = new Map(allSiblings.map((el) => [el, el.getBoundingClientRect()]));
     mutateDom();
@@ -963,7 +1058,13 @@ function startItemPointerDrag(e, colKey, itemId, rowEl) {
       targetList = ev.clientX <= splitX ? leftList : rightList;
     }
 
-    const siblings = Array.from(targetList.children).filter((el) => el !== rowEl);
+    // Remove empty hint inside target list if moving into an empty column
+    const emptyHint = targetList.querySelector('.empty-col-hint');
+    if (emptyHint) emptyHint.remove();
+
+    const siblings = Array.from(targetList.querySelectorAll('.item-row')).filter(
+      (el) => el !== rowEl
+    );
     let insertBeforeEl = null;
     for (const sib of siblings) {
       const sRect = sib.getBoundingClientRect();
@@ -1009,7 +1110,8 @@ function startItemPointerDrag(e, colKey, itemId, rowEl) {
     ]);
     const nextLeft = newLeftIds.map((id) => byId.get(id)).filter(Boolean);
     const nextRight = newRightIds.map((id) => byId.get(id)).filter(Boolean);
-    const nextKey = 'L:' + nextLeft.map((i) => i.id).join(',') + '|R:' + nextRight.map((i) => i.id).join(',');
+    const nextKey =
+      'L:' + nextLeft.map((i) => i.id).join(',') + '|R:' + nextRight.map((i) => i.id).join(',');
 
     if (nextKey !== initialOrderKey) {
       mutate(() => {
@@ -1017,6 +1119,7 @@ function startItemPointerDrag(e, colKey, itemId, rowEl) {
         state.columns.right = nextRight;
       });
     } else {
+      render();
       applyPendingRemoteIfSafe();
     }
   };
@@ -1059,74 +1162,110 @@ filterPillsEl.addEventListener('click', (e) => {
   render();
 });
 
-// ---------- Confirmation-Protected Clear Weekly Counts Popover ----------
+// ---------- Confirmation-Protected Clear Popover (Fresh Week Template OR Counts Only) ----------
 function openClearPopover(anchorEl) {
   if (!isEditUnlocked) return;
   openPopoverCtx = { type: 'clear', anchorEl };
 
   const allItems = [...state.columns.left, ...state.columns.right];
-  const activeCount = allItems.filter(
-    (i) => i.ordered !== null || i.onHand !== null || i.completed
-  ).length;
+  let clearMode = 'all'; // 'all' | 'counts'
 
-  popoverEl.innerHTML = `
-    <div class="pop-header">
-      <div>
-        <h3 class="pop-title">Clear Weekly Counts?</h3>
-        <div class="pop-subtitle">${activeCount} of ${allItems.length} item${allItems.length === 1 ? '' : 's'} have counts or checkmarks</div>
+  const renderClearBody = () => {
+    popoverEl.innerHTML = `
+      <div class="pop-header">
+        <div>
+          <h3 class="pop-title">Start Fresh / Clear List</h3>
+          <div class="pop-subtitle">${allItems.length} product${allItems.length === 1 ? '' : 's'} currently on sheet</div>
+        </div>
+        <button type="button" class="pop-close" data-close aria-label="Close">&times;</button>
       </div>
-      <button type="button" class="pop-close" data-close aria-label="Close">&times;</button>
-    </div>
 
-    <div class="pop-section">
-      <div class="inline-hint" style="line-height:1.45;">
-        Clears <strong>Ordered</strong>, <strong>On Hand</strong>, and <strong>Complete</strong> checkmarks for a fresh week.<br/>
-        <strong>All product names and column order stay untouched.</strong>
+      <div class="pop-section">
+        <label class="clear-mode-card ${clearMode === 'all' ? 'is-selected' : ''}">
+          <input type="radio" name="clearMode" value="all" ${clearMode === 'all' ? 'checked' : ''} />
+          <div>
+            <div class="clear-mode-title">Clear entire list (Fresh week)</div>
+            <div class="clear-mode-desc">Removes all products, counts, checkmarks, and pallets so you can rapid-type this week's new list.</div>
+          </div>
+        </label>
+
+        <label class="clear-mode-card ${clearMode === 'counts' ? 'is-selected' : ''}">
+          <input type="radio" name="clearMode" value="counts" ${clearMode === 'counts' ? 'checked' : ''} />
+          <div>
+            <div class="clear-mode-title">Clear counts only (Keep products)</div>
+            <div class="clear-mode-desc">Keeps existing product names and clears Ordered, On Hand, Done, and Pallet numbers.</div>
+          </div>
+        </label>
       </div>
-    </div>
 
-    <div class="pop-section">
-      <label class="clear-opt-row">
-        <input type="checkbox" id="clearHeaderChk" />
-        <span>Also clear Ship Date &amp; Order #</span>
-      </label>
-    </div>
+      <div class="pop-section">
+        <label class="clear-opt-row">
+          <input type="checkbox" id="clearHeaderChk" />
+          <span>Also clear Ship Date &amp; Order #</span>
+        </label>
+      </div>
 
-    <div class="pop-footer">
-      <button type="button" class="btn-secondary" data-close>Cancel</button>
-      <button type="button" class="btn-danger-solid" data-confirm-clear>Clear counts</button>
-    </div>
-  `;
+      <div class="pop-footer">
+        <button type="button" class="btn-secondary" data-close>Cancel</button>
+        <button type="button" class="btn-danger-solid" data-confirm-clear>
+          ${clearMode === 'all' ? 'Clear entire list' : 'Clear counts'}
+        </button>
+      </div>
+    `;
 
-  for (const btn of popoverEl.querySelectorAll('[data-close]')) {
-    btn.addEventListener('click', closePopover);
-  }
-
-  popoverEl.querySelector('[data-confirm-clear]').addEventListener('click', () => {
-    const clearHeader = Boolean(popoverEl.querySelector('#clearHeaderChk')?.checked);
-    closePopover();
-    mutate(() => {
-      for (const col of ['left', 'right']) {
-        for (const item of state.columns[col]) {
-          item.ordered = null;
-          item.onHand = null;
-          item.completed = false;
-        }
-      }
-      if (clearHeader) {
-        state.shipDate = '';
-        state.orderNumber = '';
-      }
-    }, `Cleared weekly counts (${allItems.length} products kept)`);
-  });
-
-  popoverEl.onkeydown = (e) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      closePopover();
+    for (const btn of popoverEl.querySelectorAll('[data-close]')) {
+      btn.addEventListener('click', closePopover);
     }
+
+    for (const radio of popoverEl.querySelectorAll('input[name="clearMode"]')) {
+      radio.addEventListener('change', () => {
+        clearMode = radio.value;
+        renderClearBody();
+      });
+    }
+
+    popoverEl.querySelector('[data-confirm-clear]').addEventListener('click', () => {
+      const clearHeader = Boolean(popoverEl.querySelector('#clearHeaderChk')?.checked);
+      closePopover();
+
+      if (clearMode === 'all') {
+        const firstEmpty = normalizeItem({ id: uid('mp'), name: '' });
+        mutate(() => {
+          state.columns.left = [firstEmpty];
+          state.columns.right = [];
+          if (clearHeader) {
+            state.shipDate = '';
+            state.orderNumber = '';
+          }
+        }, 'Cleared list for a fresh week');
+        focusCell(firstEmpty.id, 'name', false);
+      } else {
+        mutate(() => {
+          for (const col of ['left', 'right']) {
+            for (const item of state.columns[col]) {
+              item.ordered = null;
+              item.onHand = null;
+              item.completed = false;
+              item.pallet = null;
+            }
+          }
+          if (clearHeader) {
+            state.shipDate = '';
+            state.orderNumber = '';
+          }
+        }, `Cleared counts (${allItems.length} products kept)`);
+      }
+    });
+
+    popoverEl.onkeydown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closePopover();
+      }
+    };
   };
 
+  renderClearBody();
   positionPopover(anchorEl);
 }
 
@@ -1371,7 +1510,7 @@ if (syncPillBtn) {
 }
 
 document.addEventListener('focusout', () => {
-  setTimeout(applyPendingRemoteIfSafe, 120);
+  setTimeout(applyPendingRemoteIfSafe, 140);
 });
 
 // ---------- Read-Only / Edit Lock Popover ----------
@@ -1511,7 +1650,7 @@ syncManager = new BoardSyncManager({
   getLocalSharedState: () => {
     if (!isEditUnlocked) return null;
     return {
-      version: 1,
+      version: 2,
       editPin: state.editPin || DEFAULT_EDIT_PIN,
       shipDate: state.shipDate || '',
       orderNumber: state.orderNumber || '',

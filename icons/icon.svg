@@ -17,21 +17,21 @@
   <!-- Inner Frame -->
   <rect x="66" y="76" width="380" height="360" rx="34" fill="url(#cardGrad)" stroke="#4c566a" stroke-width="5"/>
 
-  <!-- Mixed Stacked Cases (2x2 colorful mixed pallet boxes) -->
-  <!-- Top-left box: Orange (Ordered) -->
-  <rect x="102" y="114" width="144" height="102" rx="20" fill="#d5967a" fill-opacity="0.22" stroke="#e0a387" stroke-width="6"/>
-  <rect x="128" y="156" width="62" height="14" rx="7" fill="#e0a387"/>
-  <circle cx="218" cy="163" r="10" fill="#e0a387"/>
+  <!-- Mixed Stacked Cases (Green-order palette + Frost Blue + Checkmark) -->
+  <!-- Top-left box: Sage Green (Ordered) -->
+  <rect x="102" y="114" width="144" height="102" rx="20" fill="#a3be8c" fill-opacity="0.24" stroke="#b0cc97" stroke-width="6"/>
+  <rect x="128" y="156" width="62" height="14" rx="7" fill="#b0cc97"/>
+  <circle cx="218" cy="163" r="10" fill="#b0cc97"/>
 
   <!-- Top-right box: Frost Blue (On Hand) -->
   <rect x="266" y="114" width="144" height="102" rx="20" fill="#88c0d0" fill-opacity="0.22" stroke="#88c0d0" stroke-width="6"/>
   <rect x="292" y="156" width="56" height="14" rx="7" fill="#88c0d0"/>
   <circle cx="378" cy="163" r="10" fill="#88c0d0"/>
 
-  <!-- Bottom-left box: Sage Green -->
-  <rect x="102" y="234" width="194" height="102" rx="20" fill="#a3be8c" fill-opacity="0.22" stroke="#b0cc97" stroke-width="6"/>
-  <rect x="128" y="276" width="102" height="14" rx="7" fill="#b0cc97"/>
-  <circle cx="264" cy="283" r="10" fill="#b0cc97"/>
+  <!-- Bottom-left box: Mint / Leaf Green -->
+  <rect x="102" y="234" width="194" height="102" rx="20" fill="#9ece6a" fill-opacity="0.20" stroke="#a9d976" stroke-width="6"/>
+  <rect x="128" y="276" width="102" height="14" rx="7" fill="#a9d976"/>
+  <circle cx="264" cy="283" r="10" fill="#a9d976"/>
 
   <!-- Bottom-right Checkmark Badge (Complete) -->
   <rect x="314" y="234" width="96" height="102" rx="22" fill="#8fbcbb" fill-opacity="0.24" stroke="#8fbcbb" stroke-width="6"/>
