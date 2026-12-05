@@ -1,0 +1,39 @@
+{
+  "id": "/mixed-pallets/",
+  "name": "Mixed Pallets — Order Checklist",
+  "short_name": "Mixed Pallets",
+  "description": "Live multi-device mixed pallet order checklist with Ordered, On Hand, and Complete tracking, drag-and-drop sorting, and Omarchy themes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#191c23",
+  "theme_color": "#222730",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

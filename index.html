@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nord">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mixed Pallets</title>
+  <meta name="description" content="Live multi-device Mixed Pallets order checklist with Ordered, On Hand, and Complete tracking." />
+  <meta name="theme-color" content="#222730" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mixed Pallets" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=1" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Ultra-Compact Single-Row Centered Top Bar -->
+    <header class="topbar" aria-label="Order info, filters, themes, sync, and edit lock">
+      <!-- Quick View Filter (All / Open) -->
+      <div class="filter-pills" id="filterPills" role="group" aria-label="View filter">
+        <button type="button" class="pill active" data-filter="all">All</button>
+        <button type="button" class="pill" data-filter="open">Open</button>
+      </div>
+
+      <!-- Unified Order Chip: Inline Ship Date, Order #, & Confirmation-Protected Clear -->
+      <div class="order-chip" aria-label="Shipment information">
+        <span class="chip-sep" aria-hidden="true">SHIP</span>
+        <input
+          type="text"
+          class="chip-input chip-date ink-orange"
+          id="shipDateInput"
+          aria-label="Ship Date"
+          placeholder="Date"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <span class="chip-sep" aria-hidden="true">ORD #</span>
+        <input
+          type="text"
+          class="chip-input chip-order ink-green"
+          id="orderNumInput"
+          aria-label="Order Number"
+          placeholder="Order #"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button
+          type="button"
+          class="chip-clear-btn"
+          id="clearOrderBtn"
+          title="Clear weekly counts while keeping product names"
+          aria-label="Clear weekly counts"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Compact 3-Theme Switcher (Tokyo · Nord | White) -->
+      <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Color theme">
+        <button type="button" class="theme-chip" data-theme-choice="tokyo-night" title="Tokyo Night (dark)">
+          <span class="theme-dot" style="background:#7aa2f7"></span>
+          <span>Tokyo</span>
+        </button>
+        <button type="button" class="theme-chip active" data-theme-choice="nord" title="Nord (dark)">
+          <span class="theme-dot" style="background:#88c0d0"></span>
+          <span>Nord</span>
+        </button>
+        <span class="theme-divider" aria-hidden="true"></span>
+        <button type="button" class="theme-chip" data-theme-choice="white" title="Omarchy White (light)">
+          <span class="theme-dot theme-dot-light" style="background:#ffffff; box-shadow: 0 0 0 1.5px #6e6e6e;"></span>
+          <span>White</span>
+        </button>
+      </div>
+
+      <!-- Compact Live Sync Status Pill -->
+      <button type="button" class="sync-pill" id="syncPillBtn" title="Live multi-device sync settings">
+        <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+        <span id="syncLabel">Sync</span>
+      </button>
+
+      <!-- Read-Only / Edit Mode Lock Toggle -->
+      <button type="button" class="lock-pill" id="lockPillBtn" title="View-only mode — click to unlock editing">
+        <span id="lockIcon" aria-hidden="true"></span>
+        <span id="lockLabel">View</span>
+      </button>
+
+      <!-- Install PWA Button (shown when install prompt is available) -->
+      <button type="button" class="tool-btn install-btn" id="installAppBtn" hidden title="Install Mixed Pallets as an app">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Install</span>
+      </button>
+    </header>
+
+    <!-- Main 2-Column Mixed Pallets Board -->
+    <main class="whiteboard-frame">
+      <div class="whiteboard-surface" id="whiteboard">
+        <div class="board-columns">
+          <section class="pallet-col-card" id="leftCard" aria-label="Left column products"></section>
+          <section class="pallet-col-card" id="rightCard" aria-label="Right column products"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Anchored Popover Backdrop & Panel -->
+  <div class="popover-backdrop" id="popoverBackdrop" hidden></div>
+  <div class="popover" id="popover" role="dialog" aria-modal="true" hidden></div>
+
+  <!-- Subtle Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js?v=1"></script>
+</body>
+</html>
