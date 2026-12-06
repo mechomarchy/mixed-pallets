@@ -1,12 +1,13 @@
 # Mixed Pallets
 
-Zero-build, live multi-device web app and installable PWA replacing the weekly Mixed Pallets Excel checklist.
+Zero-build, live multi-device web app and installable PWA replacing the weekly Mixed Pallets Excel checklist, styled in Omarchy White with a green-order palette.
 
 ## Features
 
-- **2-Column Aligned Grid**: Strict CSS Grid vertical alignment for Product Name, Ordered, On Hand, and Complete checkmarks.
-- **Fast Editing**: Click product names to rename inline, tap Ordered / On Hand bubbles for instant numeric entry and auto-completion when On Hand meets Ordered, one-click completion checkmarks, and pointer-based drag-and-drop sorting (up/down and across columns).
+- **2-Column Aligned Grid**: Strict CSS Grid vertical alignment for **Product**, **Ordered**, **On Hand**, **Done**, and **Pallet** (`1`–`7`+).
+- **Rapid Column-Cycling Keyboard Entry**: Direct inline inputs where `Enter`, `Tab`, and `↑`/`↓` cycle top-to-bottom down each column (flowing seamlessly from Left → Right, and rolling cleanly from Product Names → Ordered → On Hand → Pallet).
+- **Fresh-Week Clear**: Confirmation-protected Clear popover defaulting to wiping the list to a clean blank row ready to rapid-type a new week (with a second option to clear counts only, plus Undo via toast or `Ctrl+Z`).
+- **Auto-Complete & Drag-and-Drop**: `Done` auto-checks live when `On Hand >= Ordered` (and remains one-click toggleable), plus pointer-based live-sorting drag-and-drop up/down and across columns.
 - **Live Multi-Device Sync**: Zero-SDK Firebase Realtime Database REST + Server-Sent Events (SSE) under `/mixed_pallets/MAIN.json`, with offline queueing and safe remote buffering while typing or dragging.
 - **Read-Only by Default**: New devices start in clean View mode; unlock editing per-device with the synced PIN (`5313` default).
-- **Omarchy Themes**: Per-device theme switcher with **Tokyo Night**, **Nord**, and **Omarchy White**.
-- **Installable PWA**: Offline Service Worker caching (`mixed-pallets-v1`) and custom icons with isolated manifest ID (`/mixed-pallets/`).
+- **Installable PWA**: Offline Service Worker caching (`mixed-pallets-v3`) and custom icons with isolated manifest ID (`/mixed-pallets/`).

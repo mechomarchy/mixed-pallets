@@ -1,27 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="nord">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mixed Pallets</title>
   <meta name="description" content="Live multi-device Mixed Pallets order checklist with rapid column-cycling entry, Ordered, On Hand, Done, and Pallet assignment." />
-  <meta name="theme-color" content="#222730" id="themeColorMeta" />
+  <meta name="theme-color" content="#f5f5f5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mixed Pallets" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json?v=3" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
     <!-- Ultra-Compact Single-Row Centered Top Bar -->
-    <header class="topbar" aria-label="Order info, filters, themes, sync, and edit lock">
+    <header class="topbar" aria-label="Order info, filters, sync, and edit lock">
       <!-- Quick View Filter (All / Open) -->
       <div class="filter-pills" id="filterPills" role="group" aria-label="View filter">
         <button type="button" class="pill active" data-filter="all">All</button>
@@ -29,7 +29,7 @@
       </div>
 
       <!-- Unified Green Order Chip: Inline Ship Date, Order #, & Confirmation-Protected Clear -->
-      <div class="order-chip chip-green" aria-label="Shipment information">
+      <div class="order-chip" aria-label="Shipment information">
         <span class="chip-sep" aria-hidden="true">SHIP</span>
         <input
           type="text"
@@ -58,23 +58,6 @@
           aria-label="Clear list or counts"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
-        </button>
-      </div>
-
-      <!-- Compact 3-Theme Switcher (Tokyo · Nord | White) -->
-      <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Color theme">
-        <button type="button" class="theme-chip" data-theme-choice="tokyo-night" title="Tokyo Night (dark)">
-          <span class="theme-dot" style="background:#7aa2f7"></span>
-          <span>Tokyo</span>
-        </button>
-        <button type="button" class="theme-chip active" data-theme-choice="nord" title="Nord (dark)">
-          <span class="theme-dot" style="background:#88c0d0"></span>
-          <span>Nord</span>
-        </button>
-        <span class="theme-divider" aria-hidden="true"></span>
-        <button type="button" class="theme-chip" data-theme-choice="white" title="Omarchy White (light)">
-          <span class="theme-dot theme-dot-light" style="background:#ffffff; box-shadow: 0 0 0 1.5px #6e6e6e;"></span>
-          <span>White</span>
         </button>
       </div>
 
@@ -115,6 +98,6 @@
   <!-- Subtle Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </body>
 </html>

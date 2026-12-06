@@ -5,7 +5,7 @@
    - Pulls existing cloud state on startup so new devices never overwrite it.
    - Read-only devices listen live via SSE without pushing writes.
    - Automatically reconnects when phones wake from sleep or leave the freezer.
-   - Keeps per-device UI preferences (theme, active filter, lock) local.
+   - Keeps per-device UI preferences (active filter, edit lock) local.
    ========================================================================== */
 
 const SYNC_CONFIG_KEY = 'mixed-pallets:sync:v1';

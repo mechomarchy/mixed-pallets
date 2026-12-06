@@ -1,134 +1,11 @@
 /* ==========================================================================
-   OMARCHY DESKTOP THEME PALETTES (Tokyo Night, Nord, Omarchy White)
+   OMARCHY WHITE THEME PALETTE
    GREEN-ORDER IDENTITY (tied to Thursday's Green Order)
    ========================================================================== */
 
-:root,
-[data-theme="nord"] {
-  --bg-canvas: #191c23;
-  --bg-board: #222730;
-  --bg-card: #2e3440;
-  --bg-elevated: #3b4252;
-  --bg-hover: #434c5e;
-  --bg-row-hover: rgba(163, 190, 140, 0.05);
-  --bg-input: #232832;
-  --bg-popover: #2a303c;
+:root {
+  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  --border-frame: #3d4847;
-  --border-card: #434e54;
-  --border-soft: rgba(216, 222, 233, 0.11);
-  --border-strong: rgba(216, 222, 233, 0.24);
-
-  --fg-primary: #eceff4;
-  --fg-secondary: #d8dee9;
-  --fg-muted: #adb5c4;
-  --fg-faint: #6f7a8f;
-
-  /* Product bubble */
-  --product-bg: #373f4e;
-  --product-bg-hover: #414a5c;
-  --product-border: #4f596e;
-  --product-fg: #eceff4;
-
-  /* Primary Green Order Palette */
-  --ink-green: #b0cc97;
-  --ink-green-bg: rgba(163, 190, 140, 0.16);
-  --ink-green-bg-hover: rgba(163, 190, 140, 0.26);
-  --ink-green-border: rgba(163, 190, 140, 0.5);
-
-  /* On Hand (Frost Cyan-Blue while building, Green-Teal when met) */
-  --ink-blue: #88c0d0;
-  --ink-blue-bg: rgba(136, 192, 208, 0.14);
-  --ink-blue-bg-hover: rgba(136, 192, 208, 0.24);
-  --ink-blue-border: rgba(136, 192, 208, 0.46);
-
-  /* Completed Checkmark & Met Target */
-  --ink-check: #8fbcbb;
-  --ink-check-bg: rgba(143, 188, 187, 0.19);
-  --ink-check-border: rgba(143, 188, 187, 0.56);
-
-  /* Pallet Badge Palette (1–7) */
-  --plt-1-fg: #b0cc97; --plt-1-bg: rgba(163, 190, 140, 0.18); --plt-1-bd: rgba(163, 190, 140, 0.52);
-  --plt-2-fg: #88c0d0; --plt-2-bg: rgba(136, 192, 208, 0.18); --plt-2-bd: rgba(136, 192, 208, 0.52);
-  --plt-3-fg: #c9a7c2; --plt-3-bg: rgba(180, 142, 173, 0.18); --plt-3-bd: rgba(180, 142, 173, 0.52);
-  --plt-4-fg: #ebcb8b; --plt-4-bg: rgba(235, 203, 139, 0.17); --plt-4-bd: rgba(235, 203, 139, 0.5);
-  --plt-5-fg: #db8b93; --plt-5-bg: rgba(191, 97, 106, 0.18); --plt-5-bd: rgba(191, 97, 106, 0.5);
-  --plt-6-fg: #8fbcbb; --plt-6-bg: rgba(143, 188, 187, 0.18); --plt-6-bd: rgba(143, 188, 187, 0.52);
-  --plt-7-fg: #9eb7d4; --plt-7-bg: rgba(129, 161, 193, 0.18); --plt-7-bd: rgba(129, 161, 193, 0.52);
-
-  --ink-amber: #ebcb8b;
-  --danger: #bf616a;
-  --danger-bg: rgba(191, 97, 106, 0.16);
-  --danger-border: rgba(191, 97, 106, 0.48);
-
-  --accent: #a3be8c;
-  --accent-ring: rgba(163, 190, 140, 0.24);
-  --accent-contrast: #191c23;
-}
-
-[data-theme="tokyo-night"] {
-  --bg-canvas: #0e0e14;
-  --bg-board: #13141c;
-  --bg-card: #1a1b26;
-  --bg-elevated: #24283b;
-  --bg-hover: #292e42;
-  --bg-row-hover: rgba(158, 206, 106, 0.05);
-  --bg-input: #141620;
-  --bg-popover: #1c1e2c;
-
-  --border-frame: #2b3539;
-  --border-card: #2c3544;
-  --border-soft: rgba(192, 202, 245, 0.1);
-  --border-strong: rgba(192, 202, 245, 0.22);
-
-  --fg-primary: #c0caf5;
-  --fg-secondary: #a9b1d6;
-  --fg-muted: #7b84ab;
-  --fg-faint: #565f89;
-
-  /* Product bubble */
-  --product-bg: #23273a;
-  --product-bg-hover: #2c3148;
-  --product-border: #3d4466;
-  --product-fg: #e2e8ff;
-
-  /* Primary Green Order Palette */
-  --ink-green: #a9d976;
-  --ink-green-bg: rgba(158, 206, 106, 0.15);
-  --ink-green-bg-hover: rgba(158, 206, 106, 0.25);
-  --ink-green-border: rgba(158, 206, 106, 0.5);
-
-  /* On Hand */
-  --ink-blue: #82aaff;
-  --ink-blue-bg: rgba(122, 162, 247, 0.15);
-  --ink-blue-bg-hover: rgba(122, 162, 247, 0.25);
-  --ink-blue-border: rgba(122, 162, 247, 0.48);
-
-  /* Completed Checkmark & Met Target */
-  --ink-check: #2ac3de;
-  --ink-check-bg: rgba(42, 195, 222, 0.17);
-  --ink-check-border: rgba(42, 195, 222, 0.54);
-
-  /* Pallet Badge Palette (1–7) */
-  --plt-1-fg: #a9d976; --plt-1-bg: rgba(158, 206, 106, 0.17); --plt-1-bd: rgba(158, 206, 106, 0.5);
-  --plt-2-fg: #7dcfff; --plt-2-bg: rgba(125, 207, 255, 0.16); --plt-2-bd: rgba(125, 207, 255, 0.5);
-  --plt-3-fg: #bb9af7; --plt-3-bg: rgba(187, 154, 247, 0.17); --plt-3-bd: rgba(187, 154, 247, 0.5);
-  --plt-4-fg: #e0af68; --plt-4-bg: rgba(224, 175, 104, 0.16); --plt-4-bd: rgba(224, 175, 104, 0.5);
-  --plt-5-fg: #f7768e; --plt-5-bg: rgba(247, 118, 142, 0.16); --plt-5-bd: rgba(247, 118, 142, 0.5);
-  --plt-6-fg: #2ac3de; --plt-6-bg: rgba(42, 195, 222, 0.16);  --plt-6-bd: rgba(42, 195, 222, 0.5);
-  --plt-7-fg: #82aaff; --plt-7-bg: rgba(122, 162, 247, 0.16); --plt-7-bd: rgba(122, 162, 247, 0.5);
-
-  --ink-amber: #e0af68;
-  --danger: #f7768e;
-  --danger-bg: rgba(247, 118, 142, 0.15);
-  --danger-border: rgba(247, 118, 142, 0.46);
-
-  --accent: #9ece6a;
-  --accent-ring: rgba(158, 206, 106, 0.24);
-  --accent-contrast: #0e0e14;
-}
-
-[data-theme="white"] {
   --bg-canvas: #e8e8e8;
   --bg-board: #f5f5f5;
   --bg-card: #ffffff;
@@ -196,13 +73,6 @@
    BASE & TYPOGRAPHY (Plus Jakarta Sans + tabular-nums, plain regular zeros)
    ========================================================================== */
 
-:root {
-  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --shadow-board: 0 20px 50px rgba(0, 0, 0, 0.42), 0 4px 14px rgba(0, 0, 0, 0.28);
-  --shadow-pop: 0 22px 48px rgba(0, 0, 0, 0.52), 0 4px 14px rgba(0, 0, 0, 0.32);
-  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.16);
-}
-
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -220,7 +90,6 @@ html, body {
   color: var(--fg-primary);
   background: radial-gradient(ellipse at top, var(--bg-board) 0%, var(--bg-canvas) 100%);
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 button, input {
@@ -247,8 +116,7 @@ button, input {
   margin-bottom: 10px;
 }
 
-.filter-pills,
-.theme-switcher {
+.filter-pills {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -258,8 +126,7 @@ button, input {
   border-radius: 999px;
 }
 
-.pill,
-.theme-chip {
+.pill {
   border: none;
   background: transparent;
   color: var(--fg-muted);
@@ -274,32 +141,15 @@ button, input {
   transition: background 0.14s ease, color 0.14s ease;
 }
 
-.pill:hover,
-.theme-chip:hover {
+.pill:hover {
   color: var(--fg-primary);
   background: var(--bg-elevated);
 }
 
-.pill.active,
-.theme-chip.active {
+.pill.active {
   background: var(--bg-hover);
   color: var(--fg-primary);
   box-shadow: inset 0 0 0 1px var(--border-strong);
-}
-
-.theme-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.theme-divider {
-  width: 1px;
-  height: 14px;
-  background: var(--border-strong);
-  margin: 0 2px;
-  opacity: 0.6;
 }
 
 /* Unified Green Order Chip: Ship Date + Order # + Clear */
@@ -408,7 +258,7 @@ button, input {
 
 .sync-pill.is-live .sync-dot {
   background: var(--ink-green);
-  box-shadow: 0 0 0 3px rgba(135, 190, 140, 0.25);
+  box-shadow: 0 0 0 3px rgba(21, 122, 60, 0.2);
 }
 
 .sync-pill.is-connecting .sync-dot,
@@ -491,10 +341,6 @@ button, input {
   border-radius: 16px;
   box-shadow: var(--shadow-board);
   padding: 14px 16px 18px;
-}
-
-.whiteboard-surface {
-  background: transparent;
 }
 
 .board-columns {
@@ -597,9 +443,8 @@ body.is-reordering * {
 }
 
 .item-row.is-placeholder {
-  background: rgba(163, 190, 140, 0.09);
+  background: var(--ink-green-bg);
   border: 1.5px dashed var(--accent);
-  box-shadow: inset 0 0 0 1px rgba(163, 190, 140, 0.14);
 }
 
 .item-row.is-placeholder > * {
@@ -611,11 +456,11 @@ body.is-reordering * {
   position: fixed;
   pointer-events: none;
   z-index: 200;
-  background: var(--bg-elevated);
+  background: var(--bg-card);
   border: 1.5px solid var(--accent);
   border-radius: 10px;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  opacity: 0.94;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+  opacity: 0.96;
   transform: scale(1.015);
 }
 
@@ -780,7 +625,7 @@ body.is-reordering * {
 .cell-num-input.is-onhand:focus {
   background: var(--bg-input);
   border-color: var(--ink-blue);
-  box-shadow: 0 0 0 3px rgba(136, 192, 208, 0.22);
+  box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.18);
 }
 
 .cell-num-input.is-onhand.is-met {
@@ -969,7 +814,6 @@ body.is-reordering * {
 
 .ink-green { color: var(--ink-green); }
 .ink-blue { color: var(--ink-blue); }
-.ink-check { color: var(--ink-check); }
 
 /* ==========================================================================
    READ-ONLY (VIEW MODE) — CLEAN DISPLAY, ZERO ACCIDENTAL EDITS
@@ -981,6 +825,7 @@ body.is-readonly .add-item-btn,
 body.is-readonly .chip-clear-btn,
 body.is-readonly .col-lbl-drag,
 body.is-readonly .col-lbl-edit,
+body.is-readonly .empty-col-hint,
 body.is-readonly .check-btn.is-unchecked {
   display: none !important;
 }
@@ -1156,6 +1001,14 @@ body.is-readonly .cell-pallet-input.is-empty {
   background: var(--ink-green-bg);
   color: var(--ink-green);
 }
+
+.pallet-pick-btn.is-selected.plt-1 { color: var(--plt-1-fg); background: var(--plt-1-bg); border-color: var(--plt-1-bd); }
+.pallet-pick-btn.is-selected.plt-2 { color: var(--plt-2-fg); background: var(--plt-2-bg); border-color: var(--plt-2-bd); }
+.pallet-pick-btn.is-selected.plt-3 { color: var(--plt-3-fg); background: var(--plt-3-bg); border-color: var(--plt-3-bd); }
+.pallet-pick-btn.is-selected.plt-4 { color: var(--plt-4-fg); background: var(--plt-4-bg); border-color: var(--plt-4-bd); }
+.pallet-pick-btn.is-selected.plt-5 { color: var(--plt-5-fg); background: var(--plt-5-bg); border-color: var(--plt-5-bd); }
+.pallet-pick-btn.is-selected.plt-6 { color: var(--plt-6-fg); background: var(--plt-6-bg); border-color: var(--plt-6-bd); }
+.pallet-pick-btn.is-selected.plt-7 { color: var(--plt-7-fg); background: var(--plt-7-bg); border-color: var(--plt-7-bd); }
 
 .chip-toggle {
   border: 1.5px solid var(--border-soft);
@@ -1573,8 +1426,17 @@ body.is-readonly .cell-pallet-input.is-empty {
   .topbar,
   .drag-handle,
   .row-edit-btn,
-  .add-item-btn {
+  .add-item-btn,
+  .col-lbl-drag,
+  .col-lbl-edit,
+  .empty-col-hint,
+  .check-btn.is-unchecked {
     display: none !important;
+  }
+  .column-labels,
+  .item-row {
+    grid-template-columns: minmax(0, 1fr) 56px 56px 34px 46px !important;
+    padding-left: 4px !important;
   }
   .whiteboard-frame {
     box-shadow: none;
