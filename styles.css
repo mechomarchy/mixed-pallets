@@ -44,14 +44,10 @@
   --ink-onhand-border: rgba(196, 24, 90, 0.42);
   --ink-onhand-ring: rgba(196, 24, 90, 0.18);
 
-  /* Completed = Solid Vibrant Emerald Checkmark + Full-Row Mint Highlight */
+  /* Completed = Solid Vibrant Emerald Checkmark */
   --ink-done-solid: #16a34a;
   --ink-done-solid-hover: #15803d;
   --ink-done-border: #15803d;
-  --row-done-bg: #dcfce7;
-  --row-done-border: rgba(22, 163, 74, 0.36);
-  --product-done-bg: #f0fdf4;
-  --product-done-border: #86efac;
 
   /* 7 Maximally Distinct Pallet Badge Colors (zero greens, zero lookalikes) */
   /* 1: Royal Blue | 2: Tangerine Orange | 3: Violet Purple | 4: Gold Yellow */
@@ -438,23 +434,6 @@ button, input {
 
 .item-row:focus-within {
   background: var(--bg-row-hover);
-}
-
-/* Completed Row Full-Width Highlight */
-.item-row.is-complete {
-  background: var(--row-done-bg);
-  border-color: var(--row-done-border);
-}
-
-.item-row.is-complete:hover,
-.item-row.is-complete:focus-within {
-  background: #d1fae5;
-  border-color: rgba(22, 163, 74, 0.5);
-}
-
-.item-row.is-complete .cell-name-input:not(:focus) {
-  background: var(--product-done-bg);
-  border-color: var(--product-done-border);
 }
 
 .item-row.is-dimmed {
@@ -861,14 +840,9 @@ body.is-readonly .item-row {
   padding-left: 4px;
 }
 
-body.is-readonly .item-row:not(.is-complete):hover {
+body.is-readonly .item-row:hover {
   background: transparent;
   border-color: transparent;
-}
-
-body.is-readonly .item-row.is-complete:hover {
-  background: var(--row-done-bg);
-  border-color: var(--row-done-border);
 }
 
 body.is-readonly .cell-name-input,

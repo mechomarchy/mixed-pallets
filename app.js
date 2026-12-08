@@ -10,12 +10,12 @@ import {
   parsePalletNumber,
   saveState,
   uid,
-} from './data.js?v=4';
+} from './data.js?v=5';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=4';
+} from './sync.js?v=5';
 
 // ---------- Application State ----------
 const EDIT_UNLOCKED_KEY = 'mixed-pallets:edit-unlocked:v1';
@@ -292,7 +292,6 @@ function focusCell(itemId, field, selectAll = true) {
 // Update only the visual classes of a single row in-place (no DOM rebuild -> never drops focus!)
 function syncRowVisuals(rowEl, item) {
   rowEl.classList.toggle('is-dimmed', !matchesFilter(item));
-  rowEl.classList.toggle('is-complete', item.completed);
 
   const nameWrap = rowEl.querySelector('.product-name-wrap');
   if (nameWrap) {
