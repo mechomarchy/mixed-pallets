@@ -10,12 +10,12 @@ import {
   parsePalletNumber,
   saveState,
   uid,
-} from './data.js?v=5';
+} from './data.js?v=6';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=5';
+} from './sync.js?v=6';
 
 // ---------- Application State ----------
 const EDIT_UNLOCKED_KEY = 'mixed-pallets:edit-unlocked:v1';
@@ -173,16 +173,16 @@ function showToast(message, showUndo = false) {
 function createCheckSvg() {
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '19');
-  svg.setAttribute('height', '19');
+  svg.setAttribute('width', '22');
+  svg.setAttribute('height', '22');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', 'none');
   svg.setAttribute('aria-hidden', 'true');
 
   const path = document.createElementNS(svgNS, 'path');
-  path.setAttribute('d', 'M4.5 13.5L9.5 18.8L19.8 5.2');
+  path.setAttribute('d', 'M4.2 13.4L9.4 18.8L20 5');
   path.setAttribute('stroke', 'currentColor');
-  path.setAttribute('stroke-width', '2.8');
+  path.setAttribute('stroke-width', '3.2');
   path.setAttribute('stroke-linecap', 'round');
   path.setAttribute('stroke-linejoin', 'round');
   svg.appendChild(path);
