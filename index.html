@@ -9,14 +9,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mixed Pallets" />
-  <link rel="manifest" href="./manifest.json?v=6" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=6" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=6" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=6" />
+  <link rel="manifest" href="./manifest.json?v=7" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=7" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=7" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <div class="app-shell">
@@ -63,7 +63,7 @@
 
       <!-- Compact Live Sync Status Pill -->
       <button type="button" class="sync-pill" id="syncPillBtn" title="Live multi-device sync settings">
-        <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+        <span class="sync-dot" aria-hidden="true"></span>
         <span id="syncLabel">Sync</span>
       </button>
 
@@ -82,11 +82,9 @@
 
     <!-- Main 2-Column Mixed Pallets Board -->
     <main class="whiteboard-frame">
-      <div class="whiteboard-surface" id="whiteboard">
-        <div class="board-columns">
-          <section class="pallet-col-card" id="leftCard" aria-label="Left column products"></section>
-          <section class="pallet-col-card" id="rightCard" aria-label="Right column products"></section>
-        </div>
+      <div class="board-columns">
+        <section class="pallet-col-card" id="leftCard" aria-label="Left column products"></section>
+        <section class="pallet-col-card" id="rightCard" aria-label="Right column products"></section>
       </div>
     </main>
   </div>
@@ -98,6 +96,6 @@
   <!-- Subtle Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>

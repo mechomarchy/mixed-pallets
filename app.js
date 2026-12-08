@@ -10,12 +10,12 @@ import {
   parsePalletNumber,
   saveState,
   uid,
-} from './data.js?v=6';
+} from './data.js?v=7';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=6';
+} from './sync.js?v=7';
 
 // ---------- Application State ----------
 const EDIT_UNLOCKED_KEY = 'mixed-pallets:edit-unlocked:v1';

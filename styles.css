@@ -616,7 +616,7 @@ body.is-reordering * {
   box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
-/* On Hand = Whiteboard Berry/Rose (distinct from Green Ordered & Solid Emerald Done) */
+/* On Hand = Whiteboard Berry/Rose (distinct from Green Ordered & Bare Emerald Done) */
 .cell-num-input.is-onhand {
   color: var(--ink-onhand);
   background: var(--ink-onhand-bg);
@@ -838,8 +838,7 @@ body.is-readonly .chip-input {
   pointer-events: none;
 }
 
-body.is-readonly .cell-num-input.is-empty,
-body.is-readonly .cell-pallet-input.is-empty {
+body.is-readonly .cell-num-input.is-empty {
   opacity: 0.25;
 }
 
@@ -1371,10 +1370,14 @@ body.is-readonly .cell-pallet-input.is-empty {
     padding: 0 6px 0 9px;
   }
 
-  .cell-num-input,
-  .cell-pallet-input {
+  .cell-num-input {
     height: 32px;
     font-size: 0.84rem;
+  }
+
+  .cell-pallet-input {
+    height: 32px;
+    font-size: 0.94rem;
   }
 
   .check-btn {

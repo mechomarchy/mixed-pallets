@@ -112,14 +112,17 @@ export function normalizeState(parsed) {
   const base = createDefaultState();
   if (!parsed || typeof parsed !== 'object') return base;
 
-  const hasColumnsObj = parsed.columns && typeof parsed.columns === 'object';
-  const leftRaw = hasColumnsObj
-    ? Array.isArray(parsed.columns.left)
+  // Firebase strips empty arrays/objects; if this is a saved payload (has version or columns),
+  // missing left/right means empty rather than falling back to the initial seed list.
+  const hasSavedShape =
+    typeof parsed.version === 'number' || (parsed.columns && typeof parsed.columns === 'object');
+  const leftRaw = hasSavedShape
+    ? Array.isArray(parsed.columns?.left)
       ? parsed.columns.left.filter(Boolean)
       : []
     : base.columns.left;
-  const rightRaw = hasColumnsObj
-    ? Array.isArray(parsed.columns.right)
+  const rightRaw = hasSavedShape
+    ? Array.isArray(parsed.columns?.right)
       ? parsed.columns.right.filter(Boolean)
       : []
     : base.columns.right;

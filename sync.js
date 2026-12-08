@@ -338,9 +338,12 @@ export class BoardSyncManager {
   _handleIncomingData(data) {
     if (!isValidRemotePayload(data)) return;
 
+    // Never let an in-flight heartbeat poll overwrite unpushed local edits
+    if (this._pendingPush) return;
+
     const rev = Number(data.revision) || 0;
-    // Ignore echoes of our own writes
-    if (data.updatedBy === this.config.deviceId && rev <= this.localRevision) {
+    // Ignore echoes of our own writes and any stale revision already applied
+    if (rev > 0 && rev <= this.localRevision) {
       return;
     }
 
