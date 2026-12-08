@@ -1,17 +1,17 @@
-const CACHE_NAME = 'mixed-pallets-v3';
+const CACHE_NAME = 'mixed-pallets-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=3',
-  './app.js?v=3',
-  './data.js?v=3',
-  './sync.js?v=3',
-  './manifest.json?v=3',
-  './icons/icon.svg?v=3',
-  './icons/icon-192.png?v=3',
-  './icons/icon-512.png?v=3',
-  './icons/icon-maskable-512.png?v=3',
-  './icons/apple-touch-icon.png?v=3',
+  './styles.css?v=4',
+  './app.js?v=4',
+  './data.js?v=4',
+  './sync.js?v=4',
+  './manifest.json?v=4',
+  './icons/icon.svg?v=4',
+  './icons/icon-192.png?v=4',
+  './icons/icon-512.png?v=4',
+  './icons/icon-maskable-512.png?v=4',
+  './icons/apple-touch-icon.png?v=4',
 ];
 
 self.addEventListener('install', (event) => {

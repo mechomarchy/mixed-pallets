@@ -31,29 +31,38 @@
   --product-border: #d0d0d0;
   --product-fg: #000000;
 
-  /* Crisp Green Order Palette on Omarchy White canvas */
+  /* Ordered = Crisp Forest Green (Thursday Green Order) */
   --ink-green: #157a3c;
-  --ink-green-bg: rgba(21, 122, 60, 0.09);
-  --ink-green-bg-hover: rgba(21, 122, 60, 0.16);
-  --ink-green-border: rgba(21, 122, 60, 0.44);
+  --ink-green-bg: rgba(21, 122, 60, 0.1);
+  --ink-green-bg-hover: rgba(21, 122, 60, 0.17);
+  --ink-green-border: rgba(21, 122, 60, 0.46);
 
-  --ink-blue: #0369a1;
-  --ink-blue-bg: rgba(3, 105, 161, 0.09);
-  --ink-blue-bg-hover: rgba(3, 105, 161, 0.16);
-  --ink-blue-border: rgba(3, 105, 161, 0.4);
+  /* On Hand = Whiteboard Berry/Rose (matches Order Board Freezer WIP) */
+  --ink-onhand: #c4185a;
+  --ink-onhand-bg: rgba(196, 24, 90, 0.09);
+  --ink-onhand-bg-hover: rgba(196, 24, 90, 0.16);
+  --ink-onhand-border: rgba(196, 24, 90, 0.42);
+  --ink-onhand-ring: rgba(196, 24, 90, 0.18);
 
-  --ink-check: #0f766e;
-  --ink-check-bg: rgba(15, 118, 110, 0.11);
-  --ink-check-border: rgba(15, 118, 110, 0.46);
+  /* Completed = Solid Vibrant Emerald Checkmark + Full-Row Mint Highlight */
+  --ink-done-solid: #16a34a;
+  --ink-done-solid-hover: #15803d;
+  --ink-done-border: #15803d;
+  --row-done-bg: #dcfce7;
+  --row-done-border: rgba(22, 163, 74, 0.36);
+  --product-done-bg: #f0fdf4;
+  --product-done-border: #86efac;
 
-  /* Pallet Badge Palette (1–7) */
-  --plt-1-fg: #157a3c; --plt-1-bg: rgba(21, 122, 60, 0.1);  --plt-1-bd: rgba(21, 122, 60, 0.42);
-  --plt-2-fg: #0369a1; --plt-2-bg: rgba(3, 105, 161, 0.1);  --plt-2-bd: rgba(3, 105, 161, 0.42);
-  --plt-3-fg: #6d28d9; --plt-3-bg: rgba(109, 40, 217, 0.09);--plt-3-bd: rgba(109, 40, 217, 0.4);
-  --plt-4-fg: #a16207; --plt-4-bg: rgba(161, 98, 7, 0.1);   --plt-4-bd: rgba(161, 98, 7, 0.42);
-  --plt-5-fg: #be123c; --plt-5-bg: rgba(190, 18, 60, 0.09); --plt-5-bd: rgba(190, 18, 60, 0.4);
-  --plt-6-fg: #0f766e; --plt-6-bg: rgba(15, 118, 110, 0.1); --plt-6-bd: rgba(15, 118, 110, 0.42);
-  --plt-7-fg: #374151; --plt-7-bg: rgba(55, 65, 81, 0.09);  --plt-7-bd: rgba(55, 65, 81, 0.38);
+  /* 7 Maximally Distinct Pallet Badge Colors (zero greens, zero lookalikes) */
+  /* 1: Royal Blue | 2: Tangerine Orange | 3: Violet Purple | 4: Gold Yellow */
+  /* 5: Crimson Red | 6: Bright Turquoise | 7: Charcoal Slate */
+  --plt-1-fg: #1d4ed8; --plt-1-bg: #dbeafe; --plt-1-bd: #60a5fa;
+  --plt-2-fg: #c2410c; --plt-2-bg: #ffedd5; --plt-2-bd: #fb923c;
+  --plt-3-fg: #7e22ce; --plt-3-bg: #f3e8ff; --plt-3-bd: #c084fc;
+  --plt-4-fg: #92400e; --plt-4-bg: #fef08a; --plt-4-bd: #eab308;
+  --plt-5-fg: #b91c1c; --plt-5-bg: #fee2e2; --plt-5-bd: #f87171;
+  --plt-6-fg: #0e7490; --plt-6-bg: #cffafe; --plt-6-bd: #22d3ee;
+  --plt-7-fg: #1e293b; --plt-7-bg: #e2e8f0; --plt-7-bd: #64748b;
 
   --ink-amber: #b45309;
   --danger: #c81e1e;
@@ -431,6 +440,23 @@ button, input {
   background: var(--bg-row-hover);
 }
 
+/* Completed Row Full-Width Highlight */
+.item-row.is-complete {
+  background: var(--row-done-bg);
+  border-color: var(--row-done-border);
+}
+
+.item-row.is-complete:hover,
+.item-row.is-complete:focus-within {
+  background: #d1fae5;
+  border-color: rgba(22, 163, 74, 0.5);
+}
+
+.item-row.is-complete .cell-name-input:not(:focus) {
+  background: var(--product-done-bg);
+  border-color: var(--product-done-border);
+}
+
 .item-row.is-dimmed {
   opacity: 0.22;
 }
@@ -527,8 +553,9 @@ body.is-reordering * {
 }
 
 .product-name-wrap.state-complete::before {
-  background: var(--ink-check);
-  opacity: 0.95;
+  width: 4px;
+  background: var(--ink-done-solid);
+  opacity: 1;
 }
 
 .cell-name-input {
@@ -610,34 +637,27 @@ body.is-reordering * {
   box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
-/* On Hand = Cool Cyan/Blue while building, Green/Teal when met */
+/* On Hand = Whiteboard Berry/Rose (distinct from Green Ordered & Solid Emerald Done) */
 .cell-num-input.is-onhand {
-  color: var(--ink-blue);
-  background: var(--ink-blue-bg);
-  border: 1.5px solid var(--ink-blue-border);
+  color: var(--ink-onhand);
+  background: var(--ink-onhand-bg);
+  border: 1.5px solid var(--ink-onhand-border);
 }
 
 .cell-num-input.is-onhand:hover {
-  background: var(--ink-blue-bg-hover);
-  border-color: var(--ink-blue);
+  background: var(--ink-onhand-bg-hover);
+  border-color: var(--ink-onhand);
 }
 
 .cell-num-input.is-onhand:focus {
   background: var(--bg-input);
-  border-color: var(--ink-blue);
-  box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.18);
+  border-color: var(--ink-onhand);
+  box-shadow: 0 0 0 3px var(--ink-onhand-ring);
 }
 
 .cell-num-input.is-onhand.is-met {
-  color: var(--ink-check);
-  background: var(--ink-check-bg);
-  border-color: var(--ink-check-border);
-}
-
-.cell-num-input.is-onhand.is-met:focus {
-  background: var(--bg-input);
-  border-color: var(--ink-check);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  background: rgba(196, 24, 90, 0.13);
+  border-color: var(--ink-onhand);
 }
 
 /* Empty numeric inputs show clean dashed slot until focused */
@@ -653,11 +673,11 @@ body.is-reordering * {
 }
 
 .item-row:hover .cell-num-input.is-onhand.is-empty:not(:focus) {
-  border-color: var(--ink-blue-border);
-  background: var(--ink-blue-bg);
+  border-color: var(--ink-onhand-border);
+  background: var(--ink-onhand-bg);
 }
 
-/* 5. Complete Checkmark Button */
+/* 5. Complete Checkmark Button — Drastic Visual Contrast (Empty Box vs Solid Emerald + White Check) */
 .check-cell {
   display: inline-flex;
   align-items: center;
@@ -665,8 +685,8 @@ body.is-reordering * {
 }
 
 .check-btn {
-  border: 1.5px solid transparent;
-  background: transparent;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
   width: 34px;
   height: 34px;
   border-radius: 9px;
@@ -674,38 +694,43 @@ body.is-reordering * {
   align-items: center;
   justify-content: center;
   padding: 0;
-  color: var(--ink-check);
   cursor: pointer;
-  transition: opacity 0.12s ease, background 0.12s ease, transform 0.1s ease, border-color 0.12s ease;
+  transition: opacity 0.12s ease, background 0.12s ease, transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .check-btn.is-checked {
   opacity: 1;
-  background: var(--ink-check-bg);
-  border-color: var(--ink-check-border);
+  background: var(--ink-done-solid);
+  border-color: var(--ink-done-border);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(22, 163, 74, 0.34);
 }
 
 .check-btn.is-checked:hover {
-  filter: brightness(1.1);
+  background: var(--ink-done-solid-hover);
   transform: scale(1.05);
 }
 
 .check-btn.is-unchecked {
-  opacity: 0.26;
-  color: var(--fg-muted);
-  border-color: var(--border-soft);
+  opacity: 0.72;
+  color: transparent;
+  border-color: #cbd5e1;
+  background: #fafafa;
 }
 
 .item-row:hover .check-btn.is-unchecked,
 .item-row:focus-within .check-btn.is-unchecked {
-  opacity: 0.85;
-  border-color: var(--ink-check-border);
-  color: var(--ink-check);
+  opacity: 1;
+  border-color: rgba(22, 163, 74, 0.55);
+  color: rgba(22, 163, 74, 0.45);
+  background: #f0fdf4;
 }
 
 .check-btn.is-unchecked:hover {
   opacity: 1 !important;
-  background: var(--ink-check-bg);
+  border-color: var(--ink-done-solid);
+  color: var(--ink-done-solid);
+  background: #dcfce7;
 }
 
 /* 6. Pallet Assignment Inline Badge Input (1–7+) */
@@ -813,7 +838,7 @@ body.is-reordering * {
 }
 
 .ink-green { color: var(--ink-green); }
-.ink-blue { color: var(--ink-blue); }
+.ink-onhand { color: var(--ink-onhand); }
 
 /* ==========================================================================
    READ-ONLY (VIEW MODE) — CLEAN DISPLAY, ZERO ACCIDENTAL EDITS
@@ -836,9 +861,14 @@ body.is-readonly .item-row {
   padding-left: 4px;
 }
 
-body.is-readonly .item-row:hover {
+body.is-readonly .item-row:not(.is-complete):hover {
   background: transparent;
   border-color: transparent;
+}
+
+body.is-readonly .item-row.is-complete:hover {
+  background: var(--row-done-bg);
+  border-color: var(--row-done-border);
 }
 
 body.is-readonly .cell-name-input,
@@ -1027,9 +1057,9 @@ body.is-readonly .cell-pallet-input.is-empty {
 }
 
 .chip-toggle.active-check {
-  border-color: var(--ink-check-border);
-  background: var(--ink-check-bg);
-  color: var(--ink-check);
+  border-color: var(--ink-done-border);
+  background: var(--ink-done-solid);
+  color: #ffffff;
 }
 
 .segment-group {

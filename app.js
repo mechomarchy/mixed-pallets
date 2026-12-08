@@ -1,19 +1,21 @@
 import {
   DEFAULT_EDIT_PIN,
   TARGET_LEFT_ROWS,
+  formatOnHandValue,
   loadState,
   normalizeItem,
   normalizeState,
   parseNullableCount,
+  parseOnHandInput,
   parsePalletNumber,
   saveState,
   uid,
-} from './data.js?v=3';
+} from './data.js?v=4';
 import {
   BoardSyncManager,
   DEFAULT_BOARD_ID,
   DEFAULT_FIREBASE_URL,
-} from './sync.js?v=3';
+} from './sync.js?v=4';
 
 // ---------- Application State ----------
 const EDIT_UNLOCKED_KEY = 'mixed-pallets:edit-unlocked:v1';
@@ -247,6 +249,7 @@ function isRowBlank(item) {
     !item.name.trim() &&
     item.ordered === null &&
     item.onHand === null &&
+    !item.onHandPartial &&
     !item.completed &&
     item.pallet === null
   );
@@ -289,6 +292,7 @@ function focusCell(itemId, field, selectAll = true) {
 // Update only the visual classes of a single row in-place (no DOM rebuild -> never drops focus!)
 function syncRowVisuals(rowEl, item) {
   rowEl.classList.toggle('is-dimmed', !matchesFilter(item));
+  rowEl.classList.toggle('is-complete', item.completed);
 
   const nameWrap = rowEl.querySelector('.product-name-wrap');
   if (nameWrap) {
@@ -310,7 +314,7 @@ function syncRowVisuals(rowEl, item) {
 
   const onHandInput = rowEl.querySelector('input[data-field="onHand"]');
   if (onHandInput) {
-    onHandInput.classList.toggle('is-empty', item.onHand === null);
+    onHandInput.classList.toggle('is-empty', item.onHand === null && !item.onHandPartial);
     onHandInput.classList.toggle('is-met', isOnHandMet(item));
   }
 
@@ -472,20 +476,26 @@ function bindCellInputLifecycle(inputEl, colKey, itemId, field, rowEl) {
   let snapshotBeforeFocus = null;
   let valueBeforeFocus = null;
 
+  const getFieldSignature = (item) => {
+    if (!item) return null;
+    if (field === 'onHand') return formatOnHandValue(item.onHand, item.onHandPartial);
+    return item[field];
+  };
+
   const commitUndoIfChanged = () => {
     const target = getItem(colKey, itemId);
-    if (target && snapshotBeforeFocus && target[field] !== valueBeforeFocus) {
+    const currentSig = getFieldSignature(target);
+    if (target && snapshotBeforeFocus && currentSig !== valueBeforeFocus) {
       pushUndoSnapshot(snapshotBeforeFocus);
       snapshotBeforeFocus = null;
-      valueBeforeFocus = target[field];
+      valueBeforeFocus = currentSig;
     }
   };
 
   inputEl.addEventListener('focus', () => {
     if (!isEditUnlocked) return;
     snapshotBeforeFocus = cloneState(state);
-    const current = getItem(colKey, itemId);
-    valueBeforeFocus = current ? current[field] : null;
+    valueBeforeFocus = getFieldSignature(getItem(colKey, itemId));
     if (field !== 'name' && inputEl.value) {
       queueMicrotask(() => inputEl.select());
     }
@@ -505,10 +515,15 @@ function bindCellInputLifecycle(inputEl, colKey, itemId, field, rowEl) {
       target.ordered = parseNullableCount(cleaned);
       applyAutoCompletion(target, prevMet);
     } else if (field === 'onHand') {
-      const cleaned = inputEl.value.replace(/[^0-9]/g, '');
+      const raw = inputEl.value;
+      const hasDot = raw.includes('.');
+      const digits = raw.replace(/[^0-9]/g, '');
+      const cleaned = digits + (hasDot ? '.' : '');
       if (inputEl.value !== cleaned) inputEl.value = cleaned;
       const prevMet = isOnHandMet(target);
-      target.onHand = parseNullableCount(cleaned);
+      const parsed = parseOnHandInput(cleaned);
+      target.onHand = parsed.onHand;
+      target.onHandPartial = parsed.onHandPartial;
       applyAutoCompletion(target, prevMet);
     } else if (field === 'pallet') {
       const cleaned = inputEl.value.replace(/[^0-9]/g, '').replace(/^0+/, '').slice(0, 2);
@@ -531,6 +546,11 @@ function bindCellInputLifecycle(inputEl, colKey, itemId, field, rowEl) {
         inputEl.value = trimmed;
         saveState(state);
         if (syncManager) syncManager.schedulePush();
+      }
+    } else if (target && field === 'onHand') {
+      const formatted = formatOnHandValue(target.onHand, target.onHandPartial);
+      if (inputEl.value !== formatted) {
+        inputEl.value = formatted;
       }
     }
     commitUndoIfChanged();
@@ -660,19 +680,20 @@ function renderItemRow(colKey, item, index) {
   bindCellInputLifecycle(orderedInput, colKey, item.id, 'ordered', row);
   row.appendChild(orderedInput);
 
-  // 4. On Hand Inline Numeric Input
+  // 4. On Hand Inline Numeric Input (supports "." for partial case)
   const onHandInput = document.createElement('input');
   onHandInput.type = 'text';
-  onHandInput.inputMode = 'numeric';
+  onHandInput.inputMode = 'decimal';
   onHandInput.className = 'cell-num-input is-onhand';
   onHandInput.dataset.itemId = item.id;
   onHandInput.dataset.field = 'onHand';
-  onHandInput.value = item.onHand === null ? '' : String(item.onHand);
+  onHandInput.value = formatOnHandValue(item.onHand, item.onHandPartial);
   onHandInput.placeholder = '—';
   onHandInput.autocomplete = 'off';
   onHandInput.enterKeyHint = 'next';
   onHandInput.readOnly = !isEditUnlocked;
   onHandInput.tabIndex = isEditUnlocked ? 0 : -1;
+  onHandInput.title = 'Full cases on hand (add "." for a partial case)';
   onHandInput.setAttribute('aria-label', `${item.name || 'Item'} on hand count`);
   bindCellInputLifecycle(onHandInput, colKey, item.id, 'onHand', row);
   row.appendChild(onHandInput);
@@ -813,8 +834,8 @@ function openItemEditPopover(colKey, itemId, anchorEl) {
           <input id="popOrdered" type="text" inputmode="numeric" class="pop-input center ink-green" value="${draft.ordered === null ? '' : draft.ordered}" placeholder="—" autocomplete="off" />
         </div>
         <div>
-          <label class="pop-label" for="popOnHand">On Hand</label>
-          <input id="popOnHand" type="text" inputmode="numeric" class="pop-input center ink-blue" value="${draft.onHand === null ? '' : draft.onHand}" placeholder="—" autocomplete="off" />
+          <label class="pop-label" for="popOnHand">On Hand (add "." for partial)</label>
+          <input id="popOnHand" type="text" inputmode="decimal" class="pop-input center ink-onhand" value="${escapeAttr(formatOnHandValue(draft.onHand, draft.onHandPartial))}" placeholder="e.g. 8 or 8." autocomplete="off" />
         </div>
       </div>
 
@@ -861,7 +882,9 @@ function openItemEditPopover(colKey, itemId, anchorEl) {
     const syncDraftInputs = () => {
       draft.name = nameInput.value;
       draft.ordered = parseNullableCount(orderedInput.value);
-      draft.onHand = parseNullableCount(onHandInput.value);
+      const parsedOnHand = parseOnHandInput(onHandInput.value);
+      draft.onHand = parsedOnHand.onHand;
+      draft.onHandPartial = parsedOnHand.onHandPartial;
     };
 
     for (const pBtn of popoverEl.querySelectorAll('[data-pick-pallet]')) {
@@ -902,6 +925,7 @@ function openItemEditPopover(colKey, itemId, anchorEl) {
         name: draft.name.trim(),
         ordered: draft.ordered,
         onHand: draft.onHand,
+        onHandPartial: draft.onHandPartial,
         completed: draft.completed,
         pallet: draft.pallet,
       });
@@ -1224,6 +1248,7 @@ function openClearPopover(anchorEl) {
             for (const item of state.columns[col]) {
               item.ordered = null;
               item.onHand = null;
+              item.onHandPartial = false;
               item.completed = false;
               item.pallet = null;
             }
@@ -1610,7 +1635,7 @@ syncManager = new BoardSyncManager({
   getLocalSharedState: () => {
     if (!isEditUnlocked) return null;
     return {
-      version: 2,
+      version: 3,
       editPin: state.editPin || DEFAULT_EDIT_PIN,
       shipDate: state.shipDate || '',
       orderNumber: state.orderNumber || '',

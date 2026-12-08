@@ -5,36 +5,36 @@ export const TARGET_LEFT_ROWS = 11;
 
 export function createDefaultState() {
   return {
-    version: 2,
+    version: 3,
     editPin: DEFAULT_EDIT_PIN,
     shipDate: '12/10/26',
     orderNumber: '3214093F',
     columns: {
       left: [
-        { id: 'mp-cuban', name: 'Cuban', ordered: 8, onHand: null, completed: false, pallet: null },
-        { id: 'mp-multigrain', name: 'Multigrain', ordered: 4, onHand: null, completed: false, pallet: null },
-        { id: 'mp-focaccia-half', name: 'Focaccia 1/2', ordered: 12, onHand: null, completed: false, pallet: null },
-        { id: 'mp-gourmet-brioche', name: 'Gourmet Brioche', ordered: 6, onHand: null, completed: false, pallet: null },
-        { id: 'mp-ciabatta', name: 'Ciabatta', ordered: 20, onHand: null, completed: false, pallet: null },
-        { id: 'mp-focaccia-square', name: 'Focaccia Square', ordered: 8, onHand: null, completed: false, pallet: null },
-        { id: 'mp-ind-cheesecake', name: 'Ind Cheesecake', ordered: 8, onHand: null, completed: false, pallet: null },
-        { id: 'mp-lobster-roll', name: 'Lobster Roll', ordered: 4, onHand: null, completed: false, pallet: null },
-        { id: 'mp-jalapeno-ched', name: 'Jalapeno Ched', ordered: 4, onHand: null, completed: false, pallet: null },
-        { id: 'mp-raspberry-scone', name: 'Raspberry Scone', ordered: 9, onHand: null, completed: false, pallet: null },
-        { id: 'mp-almond-half', name: 'Almond 1/2 Sheet', ordered: 8, onHand: null, completed: false, pallet: null },
+        { id: 'mp-cuban', name: 'Cuban', ordered: 8, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-multigrain', name: 'Multigrain', ordered: 4, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-focaccia-half', name: 'Focaccia 1/2', ordered: 12, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-gourmet-brioche', name: 'Gourmet Brioche', ordered: 6, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-ciabatta', name: 'Ciabatta', ordered: 20, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-focaccia-square', name: 'Focaccia Square', ordered: 8, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-ind-cheesecake', name: 'Ind Cheesecake', ordered: 8, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-lobster-roll', name: 'Lobster Roll', ordered: 4, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-jalapeno-ched', name: 'Jalapeno Ched', ordered: 4, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-raspberry-scone', name: 'Raspberry Scone', ordered: 9, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-almond-half', name: 'Almond 1/2 Sheet', ordered: 8, onHand: null, onHandPartial: false, completed: false, pallet: null },
       ],
       right: [
-        { id: 'mp-homestyle', name: 'Homestyle', ordered: 12, onHand: null, completed: false, pallet: null },
-        { id: 'mp-muddy-cow', name: 'Muddy Cow', ordered: 5, onHand: null, completed: false, pallet: null },
-        { id: 'mp-biscuit', name: 'Biscuit', ordered: 16, onHand: null, completed: false, pallet: null },
-        { id: 'mp-cc-wheat', name: 'C&C Wheat', ordered: 4, onHand: null, completed: false, pallet: null },
-        { id: 'mp-coffee-cake-loaf', name: 'Coffee Cake Loaf', ordered: 10, onHand: null, completed: false, pallet: null },
-        { id: 'mp-cc-white', name: 'C&C White', ordered: 4, onHand: null, completed: false, pallet: null },
-        { id: 'mp-key-lime', name: 'Key Lime', ordered: 9, onHand: null, completed: false, pallet: null },
-        { id: 'mp-cinnamon-cobb', name: 'Cinnamon Cobb', ordered: 6, onHand: null, completed: false, pallet: null },
-        { id: 'mp-triple-chocolate', name: 'Triple Chocolate', ordered: 9, onHand: null, completed: false, pallet: null },
-        { id: 'mp-caramel-brownie', name: 'Caramel Brownie', ordered: 9, onHand: null, completed: false, pallet: null },
-        { id: 'mp-cranberry-roll', name: 'Cranberry Roll', ordered: 12, onHand: null, completed: false, pallet: null },
+        { id: 'mp-homestyle', name: 'Homestyle', ordered: 12, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-muddy-cow', name: 'Muddy Cow', ordered: 5, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-biscuit', name: 'Biscuit', ordered: 16, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-cc-wheat', name: 'C&C Wheat', ordered: 4, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-coffee-cake-loaf', name: 'Coffee Cake Loaf', ordered: 10, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-cc-white', name: 'C&C White', ordered: 4, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-key-lime', name: 'Key Lime', ordered: 9, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-cinnamon-cobb', name: 'Cinnamon Cobb', ordered: 6, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-triple-chocolate', name: 'Triple Chocolate', ordered: 9, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-caramel-brownie', name: 'Caramel Brownie', ordered: 9, onHand: null, onHandPartial: false, completed: false, pallet: null },
+        { id: 'mp-cranberry-roll', name: 'Cranberry Roll', ordered: 12, onHand: null, onHandPartial: false, completed: false, pallet: null },
       ],
     },
   };
@@ -49,6 +49,29 @@ export function parseNullableCount(val) {
   return Math.max(0, n);
 }
 
+export function parseOnHandInput(val) {
+  if (val === null || val === undefined) {
+    return { onHand: null, onHandPartial: false };
+  }
+  const str = String(val).trim();
+  if (!str) {
+    return { onHand: null, onHandPartial: false };
+  }
+  const hasDot = str.includes('.');
+  const digits = str.replace(/[^0-9]/g, '');
+  if (!digits && !hasDot) {
+    return { onHand: null, onHandPartial: false };
+  }
+  const num = digits === '' ? 0 : Math.max(0, parseInt(digits, 10));
+  return { onHand: Number.isFinite(num) ? num : 0, onHandPartial: hasDot };
+}
+
+export function formatOnHandValue(onHand, onHandPartial) {
+  if (onHand === null && !onHandPartial) return '';
+  const base = onHand === null ? 0 : onHand;
+  return `${base}${onHandPartial ? '.' : ''}`;
+}
+
 export function parsePalletNumber(val) {
   if (val === null || val === undefined || val === '') return null;
   const cleaned = String(val).replace(/[^0-9]/g, '');
@@ -60,13 +83,26 @@ export function parsePalletNumber(val) {
 
 export function normalizeItem(raw) {
   const ordered = parseNullableCount(raw?.ordered);
-  const onHand = parseNullableCount(raw?.onHand);
+  let onHand;
+  let onHandPartial;
+  if (typeof raw?.onHand === 'string' && raw.onHand.includes('.')) {
+    const parsed = parseOnHandInput(raw.onHand);
+    onHand = parsed.onHand;
+    onHandPartial = parsed.onHandPartial || Boolean(raw?.onHandPartial);
+  } else {
+    onHand = parseNullableCount(raw?.onHand);
+    onHandPartial = Boolean(raw?.onHandPartial);
+    if (onHandPartial && onHand === null) {
+      onHand = 0;
+    }
+  }
   const pallet = parsePalletNumber(raw?.pallet);
   return {
     id: String(raw?.id || uid('mp')),
     name: String(raw?.name ?? ''),
     ordered,
     onHand,
+    onHandPartial,
     completed: Boolean(raw?.completed),
     pallet,
   };
@@ -94,7 +130,7 @@ export function normalizeState(parsed) {
       : DEFAULT_EDIT_PIN;
 
   return {
-    version: 2,
+    version: 3,
     editPin,
     shipDate: typeof parsed.shipDate === 'string' ? parsed.shipDate : base.shipDate,
     orderNumber: typeof parsed.orderNumber === 'string' ? parsed.orderNumber : base.orderNumber,
